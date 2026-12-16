@@ -1,0 +1,69 @@
+// ============ App: starts everything and switches screens ============
+
+const Nav = {
+  current: 'screen-power',
+
+  showSection(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    this.current = id;
+  },
+
+  openProblem(index, mode) {
+    this.showSection('screen-work');
+    Work.openProblem(index, mode);
+  },
+
+  showWork() {
+    this.showSection('screen-work');
+    Work.start();
+    if (Work.current < 0) Work.loadIndex(MainMenu.continueIndex(), false);
+    Work.el('editor').focus();
+  },
+
+  workCommand(cmd) {
+    this.showWork();
+    Work.execute(cmd);
+  },
+};
+
+// Sends every key press to whichever screen is showing
+document.addEventListener('keydown', e => {
+  switch (Nav.current) {
+    case 'screen-power': powerOn(); break;
+    case 'screen-boot': e.preventDefault(); Boot.skip(); break;
+    case 'screen-menu': MenuView.key(e); break;
+    case 'screen-victory': Victory.key(e); break;
+    case 'screen-work': Work.key(e); break;
+  }
+});
+
+document.getElementById('screen-power').addEventListener('click', powerOn);
+document.getElementById('screen-boot').addEventListener('click', () => Boot.skip());
+
+let powered = false;
+function powerOn() {
+  if (powered) return;
+  powered = true;
+  Sound.unlock();
+  Settings.apply();
+  Sound.powerOn();
+  Sound.startHum();
+  document.getElementById('led').classList.add('on');
+  Nav.showSection('screen-boot');
+  Boot.start(() => MenuView.open(MainMenu));
+}
+
+// Start-up: settings, problems, and the Java runtime loading in the background
+(async function main() {
+  Settings.apply();
+  Curly.init();
+  Work.init();
+  try {
+    await Problems.load();
+  } catch (e) {
+    document.querySelector('#screen-power .power-box').insertAdjacentHTML('beforeend',
+      '<br><div class="err">COULD NOT LOAD PROBLEMS: ' + esc(e.message || e) + '</div>');
+  }
+  Runner.init(); // don't wait: it loads while the boot plays
+})();

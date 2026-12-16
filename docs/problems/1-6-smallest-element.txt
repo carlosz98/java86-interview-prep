@@ -1,0 +1,41 @@
+ID: 1.6
+TRACK: 1
+TRACKNAME: Recursion Basics
+TITLE: Smallest Element in an Array
+DIFFICULTY: EASY
+TAGS: RECURSION, ARRAY
+SOURCE: Programiz Pro - Learn Recursion With Java
+LEETCODE: none exact (related #153)
+DESCRIPTION:
+Return the smallest element of the array from
+position index to the end, using recursion.
+The tests start at index 0.
+END
+EXAMPLE: findSmallest([2, 3, 5, 6, 1, 7], 0) -> 1
+EXAMPLE: findSmallest([9], 0) -> 9
+SIGNATURE: public static int findSmallest(int[] arr, int index)
+STARTER:
+public static int findSmallest(int[] arr, int index) {
+
+    // Base case: last element, nothing left to compare it with
+    if (index == arr.length - ___) {
+        return arr[index];
+    }
+
+    // Recursive case: find the smallest in the rest of the array
+    int smallestInRest = findSmallest(arr, index + ___);
+
+    // Compare the current element with the smallest of the rest
+    if (arr[index] < smallestInRest) {
+        return arr[index];
+    } else {
+        return ___;
+    }
+}
+END
+HINT: Arrays can't be cut like substring, so move an index forward instead.
+HINT: The last index is arr.length - 1 because indexes start at 0.
+TEST: findSmallest(new int[]{2, 3, 5, 6, 1, 7}, 0) => 1
+TEST: findSmallest(new int[]{9}, 0) => 9
+TEST: findSmallest(new int[]{-4, 8, -10, 3}, 0) => -10
+TEST: findSmallest(new int[]{5, 5, 5}, 0) => 5

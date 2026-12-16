@@ -9,7 +9,30 @@ PROBLEM BANK ........ 11 FOUND
 ASSISTANT LINK ...... ONLINE
 ```
 
-## Requirements
+## Play it live (no install)
+
+**https://carlosz98.github.io/java86-interview-prep/**
+
+The web version runs entirely in your browser:
+- **Same look and flow:** the CRT look, boot sounds and coffee cup, menus, stars and track locks.
+- **Real Java compiler:** `javac` runs inside the page thanks to [CheerpJ](https://cheerpj.com), a Java Virtual Machine for the browser.
+- **Curly**, the `{•‿•}` tutor mascot, reacts to your runs and explains errors.
+  - **Free full AI:** paste a free Gemini key from [aistudio.google.com](https://aistudio.google.com) in SETTINGS. No credit card is needed, and the free tier has daily limits.
+  - **Or Claude:** paste an Anthropic key from console.anthropic.com (paid per use).
+  - **Without any key:** Curly still gives offline tips: plain-English compile errors, base-case and timeout advice, and built-in hints.
+  - Keys are stored only in your browser and sent only to that AI provider's API.
+
+Notes for the web version:
+- The in-browser compiler is **Java 8**, so you can't use `var`, `String.repeat` or `isBlank`.
+- The first run takes a few seconds while the Java runtime loads, and the first visit downloads a large compiler file (about 18 MB).
+- Your progress, settings and code are saved in your browser (localStorage).
+- It's built for desktop browsers with a keyboard. F5 is rebound to RUN; Ctrl+Enter also works.
+
+The web version lives in the [`docs/`](docs) folder (plain HTML/CSS/JS, no build step). When you add a problem `.txt` file, copy it into `docs/problems/` too and add its name to `docs/problems/index.json`.
+
+Built with CheerpJ: free for personal and non-commercial open-source projects under its Community licence. `docs/tools.jar` is the OpenJDK 8 compiler (GPLv2 with Classpath Exception), taken from CheerpJ's open-source JavaFiddle demo.
+
+## Requirements (desktop app)
 
 - **JDK 17 or newer.** It has to be a JDK, not just a JRE, because the app compiles your code. Check with `javac -version`.
 - No other libraries. It's plain Java and Swing.

@@ -1,0 +1,454 @@
+// ============ Workspace: PROBLEM | EDITOR | CONSOLE + prompt (port of MainScreen.java) ============
+
+const Work = {
+  INTERVIEW_MINUTES: 25,
+  current: -1,
+  mode: 'LEARN',
+  started: false,
+  secondsLeft: -1,
+  countdown: 0,
+  problemStart: 0,
+  aiBusy: false,
+  running: false,
+  // per-attempt counters (they decide your stars)
+  runs: {}, hintsUsed: {}, aiHints: {}, usedSolution: {}, lastRun: {},
+  pending: '',
+  typer: 0,
+
+  el(id) { return document.getElementById(id); },
+  problem() { return Problems.list[this.current]; },
+  codeKey() { return this.problem().id + '|' + this.mode; },
+
+  init() {
+    const editor = this.el('editor');
+    // Tab inserts 4 spaces instead of leaving the editor
+    editor.addEventListener('keydown', e => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = editor.selectionStart;
+        editor.setRangeText('    ', s, editor.selectionEnd, 'end');
+      }
+    });
+    editor.addEventListener('input', () => this.saveCode());
+    const prompt = this.el('prompt');
+    prompt.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const cmd = prompt.value;
+        prompt.value = '';
+        this.execute(cmd);
+      }
+    });
+    this.el('curly').addEventListener('click', () => {
+      if (Curly.bubble.classList.contains('show')) { Curly.hide(); return; }
+      prompt.value = 'ASK ';
+      prompt.focus();
+      Curly.say(Assistant.isOnline()
+        ? 'Ask me anything about Java\nor this problem!'
+        : 'Type HINT, or WHY after a run.\nAdd a free Gemini key in\nSETTINGS and I can answer anything!', 6000);
+    });
+  },
+
+  // ---------------- Called by other screens ----------------
+  start() {
+    if (this.started) return;
+    this.started = true;
+    this.out('JAVA-86 READY. ' + Problems.list.length + ' PROBLEMS LOADED. ' +
+      (Assistant.isOnline() ? 'CURLY: FULL AI (' + Assistant.label() + ').' : 'CURLY: OFFLINE TIPS (ADD A FREE GEMINI KEY IN SETTINGS FOR FULL AI).'));
+    this.out('TYPE HELP OR PRESS F1 FOR COMMANDS. F10 GOES BACK TO THE MENU.');
+    this.out('NOTE: THE IN-BROWSER COMPILER IS JAVA 8 (NO var, NO String.repeat).');
+    this.out('');
+  },
+
+  openProblem(index, mode) {
+    this.start();
+    this.saveCode();
+    if (mode) this.mode = mode;
+    this.loadIndex(index, false);
+  },
+
+  // ---------------- Commands ----------------
+  execute(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    this.out('> ' + line);
+    const [cmdRaw, ...rest] = line.split(/\s+/);
+    const cmd = cmdRaw.toUpperCase();
+    const arg = rest.join(' ');
+    switch (cmd) {
+      case 'HELP': case '?': return this.help();
+      case 'MENU': return MenuView.open(MainMenu);
+      case 'LIST': case 'DIR': return this.list();
+      case 'LOAD': return this.load(arg);
+      case 'NEXT': return this.move(1);
+      case 'PREV': return this.move(-1);
+      case 'MODE': return this.setMode(arg);
+      case 'LEARN': return this.setMode('LEARN');
+      case 'INTERVIEW': return this.setMode('INTERVIEW');
+      case 'RUN': return this.run();
+      case 'RESET': return this.resetCode();
+      case 'HINT': return this.hint();
+      case 'ASK': return this.ask(arg);
+      case 'REVIEW': return this.review();
+      case 'WHY': return this.why();
+      case 'EXPLAIN': return this.explain(arg);
+      case 'SOLUTION': return this.solution();
+      case 'TIMER': return this.timerCommand(arg);
+      case 'CLS': case 'CLEAR': this.pending = ''; this.el('console-out').textContent = ''; return;
+      default:
+        if (line.endsWith('?')) return this.ask(line);
+        this.out('?SYNTAX ERROR  (TYPE HELP)');
+    }
+  },
+
+  help() {
+    [
+      'COMMANDS',
+      '  MENU              BACK TO THE MAIN MENU              (F10)',
+      '  LIST              SHOW ALL PROBLEMS BY TRACK         (F9)',
+      '  LOAD 1.2          OPEN A PROBLEM BY ID',
+      '  NEXT / PREV       MOVE THROUGH PROBLEMS              (F8 / F7)',
+      '  MODE LEARN        STARTER CODE WITH ___ BLANKS + HINTS',
+      '  MODE INTERVIEW    SIGNATURE ONLY, 25 MIN TIMER       (F6 TOGGLES)',
+      '  RUN               COMPILE AND RUN THE TESTS          (F5 / CTRL+ENTER)',
+      '  RESET             RESTORE THE STARTER CODE',
+      '  HINT              NEXT HINT                          (F2)',
+      '  WHY               CURLY EXPLAINS YOUR LAST RUN',
+      '  REVIEW            AI: REVIEW YOUR CODE               (F3)',
+      '  ASK <QUESTION>    AI: ASK CURLY ANYTHING             (F4)',
+      '  EXPLAIN <TOPIC>   AI: EXPLAIN A CONCEPT',
+      '  SOLUTION          AI: GUIDED WALKTHROUGH (AFTER 2 RUNS)',
+      '  TIMER 25 / OFF    SET OR STOP THE COUNTDOWN',
+      '  CLS               CLEAR THE CONSOLE',
+      'TIP: ANY LINE ENDING IN ? IS SENT TO CURLY.',
+      '',
+    ].forEach(l => this.out(l));
+  },
+
+  list() {
+    let last = null;
+    Problems.list.forEach((p, i) => {
+      if (p.track !== last) { this.out(`TRACK ${p.track}  ${p.trackName.toUpperCase()}`); last = p.track; }
+      const mark = Problems.isLocked(i) ? 'LOCKED' : starText(Progress.stars(p.id));
+      this.out(`  ${mark.padEnd(6)} ${p.id.padEnd(5)} ${p.title.toUpperCase().padEnd(34)} ${p.difficulty}${i === this.current ? ' <' : ''}`);
+    });
+    this.out('');
+  },
+
+  load(arg) {
+    if (!arg) return this.out('USAGE: LOAD 1.2');
+    let i = Problems.indexOf(arg);
+    if (i < 0 && /^\d+$/.test(arg)) i = Number(arg) - 1;
+    if (i < 0 || i >= Problems.list.length) return this.out('?PROBLEM NOT FOUND: ' + arg + '  (TYPE LIST)');
+    this.loadIndex(i, true);
+  },
+
+  move(d) {
+    const next = this.current + d;
+    if (next < 0 || next >= Problems.list.length) return this.out(d > 0 ? '?END OF PROBLEM LIST' : '?START OF PROBLEM LIST');
+    this.loadIndex(next, true);
+  },
+
+  setMode(arg) {
+    const m = arg.toUpperCase();
+    if (m !== 'LEARN' && m !== 'INTERVIEW') return this.out('USAGE: MODE LEARN   OR   MODE INTERVIEW');
+    if (m === this.mode) return this.out('ALREADY IN ' + m + ' MODE.');
+    this.saveCode();
+    this.mode = m;
+    if (this.current >= 0) this.loadIndex(this.current, false);
+  },
+
+  loadIndex(index, saveFirst) {
+    if (!Problems.list.length) return;
+    index = Math.max(0, Math.min(index, Problems.list.length - 1));
+    if (Problems.isLocked(index)) {
+      Sound.beep(180, 160, 0.05);
+      return this.out('?LOCKED: SOLVE ALL OF THE PREVIOUS TRACK FIRST (OR SETTINGS > TRACK LOCKS OFF).');
+    }
+    if (saveFirst) this.saveCode();
+    this.current = index;
+    const p = this.problem();
+    [this.runs, this.hintsUsed, this.aiHints, this.usedSolution].forEach(m => delete m[p.id]);
+    this.problemStart = Date.now();
+    Progress.setLast(p.id);
+    Assistant.clearHistory();
+    Curly.hide();
+    Curly.setMood('idle');
+
+    this.el('problem-text').textContent = Problems.describe(p, this.mode, Progress.isSolved(p.id));
+    this.el('problem-text').scrollTop = 0;
+    const editor = this.el('editor');
+    editor.value = CodeStore.get(this.codeKey()) ?? (this.mode === 'LEARN' ? Problems.learnStarter(p) : Problems.interviewStarter(p));
+    editor.scrollTop = 0;
+
+    this.out(`LOADED ${p.id}  ${p.title.toUpperCase()}  [${p.difficulty}]  MODE ${this.mode}`);
+    if (this.mode === 'INTERVIEW') {
+      this.startTimer(this.INTERVIEW_MINUTES);
+      this.out(`  INTERVIEW: ${this.INTERVIEW_MINUTES} MINUTES. HINTS UNLOCK AFTER YOUR FIRST RUN.`);
+    } else {
+      this.stopTimer();
+      if (editor.value.includes('___')) this.out('  FILL IN EVERY ___ IN THE EDITOR, THEN PRESS F5 (OR CTRL+ENTER) TO RUN.');
+    }
+    this.updateHeader();
+    editor.focus();
+  },
+
+  resetCode() {
+    if (this.current < 0) return;
+    const p = this.problem();
+    this.el('editor').value = this.mode === 'LEARN' ? Problems.learnStarter(p) : Problems.interviewStarter(p);
+    this.saveCode();
+    this.out('STARTER CODE RESTORED.');
+  },
+
+  async run() {
+    if (this.current < 0 || this.running) return;
+    const p = this.problem();
+    const code = this.el('editor').value;
+    this.saveCode();
+    this.running = true;
+    if (Runner.state !== 'ready') this.out('WAITING FOR THE JAVA RUNTIME TO LOAD (FIRST TIME TAKES A FEW SECONDS)...');
+    this.out('COMPILING ' + p.id + '...');
+    Curly.setMood('think');
+    let r;
+    try {
+      r = await Runner.run(p, code);
+    } catch (e) {
+      r = Runner.emptyResult(p);
+      r.compiled = false;
+      r.precheckFailed = true;
+      r.compileErrors = 'RUN ERROR: ' + (e.message || e);
+    }
+    this.running = false;
+    this.showResult(p, r);
+  },
+
+  showResult(p, r) {
+    this.lastRun[p.id] = Runner.summary(r);
+
+    if (r.precheckFailed) {
+      Sound.beep(220, 180, 0.05);
+      this.out('CHECK FAILED');
+      this.out('  ' + r.compileErrors);
+      this.out('');
+      Curly.setMood('worried', 2500);
+      Curly.say(Curly.explainCompile(r.compileErrors), 8000);
+      return;
+    }
+
+    const count = (this.runs[p.id] = (this.runs[p.id] || 0) + 1);
+    Progress.addRun(p.id);
+
+    if (!r.compiled) {
+      Sound.beep(220, 180, 0.05);
+      this.out(`COMPILE ERROR  (RUN #${count})`);
+      r.compileErrors.split('\n').forEach(l => this.out('  ' + l));
+      this.out('  TYPE WHY FOR HELP READING THE ERROR.');
+      this.out('');
+      Curly.setMood('worried', 3000);
+      Curly.say(Curly.explainCompile(r.compileErrors));
+      this.updateHeader();
+      return;
+    }
+
+    r.report.forEach(l => this.out('  ' + l));
+    if (r.userOutput.trim()) {
+      this.out('  YOUR PRINT OUTPUT:');
+      r.userOutput.split('\n').slice(0, 15).forEach(l => this.out('    ' + l));
+    }
+    if (r.timedOut) this.out(`  TIMEOUT AFTER ${Runner.TIMEOUT_MS / 1000}s: INFINITE LOOP/RECURSION, OR TOO SLOW (TRY MEMOIZATION?)`);
+    this.out(`  RESULT: ${r.passed}/${r.total} PASSED   (RUN #${count})`);
+
+    if (Runner.allPassed(r)) {
+      const hints = (this.hintsUsed[p.id] || 0) + (this.aiHints[p.id] || 0);
+      const stars = this.usedSolution[p.id] ? 1 : (hints > 0 || count > 2 ? 2 : 3);
+      const seconds = Math.floor((Date.now() - this.problemStart) / 1000);
+      const before = Progress.get(p.id);
+      const newBest = !!before && before.stars > 0 && (stars > before.stars || (before.bestSeconds >= 0 && seconds < before.bestSeconds));
+      Progress.markSolved(p.id, stars, seconds);
+      this.out(`  *** ALL TESTS PASSED ***   ${starText(stars)}   TIME ${clock(seconds)}`);
+      this.out('');
+      this.stopTimer();
+      this.el('problem-text').textContent = Problems.describe(p, this.mode, true);
+      Curly.setMood('happy', 4000);
+      Curly.hide();
+      this.updateHeader();
+      Victory.show({ p, stars, seconds, runs: count, hints, newBest });
+      return;
+    }
+    Sound.beep(220, 180, 0.05);
+    this.out('  TYPE WHY TO UNDERSTAND THE FAILURE, OR HINT (F2) FOR A NUDGE.');
+    this.out('');
+    Curly.setMood('worried', 3000);
+    Curly.say(Curly.explainRun(r));
+    this.updateHeader();
+  },
+
+  hint() {
+    if (this.current < 0) return;
+    const p = this.problem();
+    if (this.mode === 'INTERVIEW' && !this.runs[p.id]) {
+      Curly.say('Hints unlock after your first run.\nTry first, even if it fails!', 5000);
+      return this.out('HINTS ARE LOCKED UNTIL YOUR FIRST RUN (F5). TRY FIRST, EVEN IF IT FAILS.');
+    }
+    const used = this.hintsUsed[p.id] || 0;
+    if (used < p.hints.length) {
+      this.hintsUsed[p.id] = used + 1;
+      Progress.addHint(p.id);
+      const text = `HINT ${used + 1}/${p.hints.length}: ${p.hints[used]}`;
+      this.out(text);
+      Curly.setMood('wow', 1500);
+      Curly.say(p.hints[used]);
+      return;
+    }
+    if (Assistant.isOnline()) {
+      this.aiHints[p.id] = (this.aiHints[p.id] || 0) + 1;
+      Progress.addHint(p.id);
+      return this.ai('Give me ONE small next-step hint for exactly where I am now. No code, just a nudge or a guiding question.', 'HINT');
+    }
+    this.out('NO MORE HINTS. RE-READ THE EXAMPLES AND TRACE YOUR CODE BY HAND ON PAPER.');
+    Curly.say("That's all my built-in hints!\nTrace your code on paper,\nline by line.", 6000);
+  },
+
+  ask(q) {
+    if (!q) return this.out('USAGE: ASK WHY DOES MY BASE CASE NEVER STOP?');
+    this.ai(q, 'ASK');
+  },
+
+  review() {
+    if (this.current < 0) return;
+    if (!this.runs[this.problem().id]) return this.out('RUN YOUR CODE FIRST (F5), THEN REVIEW.');
+    this.ai('Review my current code: correctness, edge cases, time and space complexity, and Java style. Point to specific line numbers. Do not rewrite the whole solution.', 'REVIEW');
+  },
+
+  why() {
+    if (this.current < 0) return;
+    const p = this.problem();
+    const last = this.lastRun[p.id];
+    if (!last) return this.out('NOTHING TO EXPLAIN YET. RUN YOUR CODE FIRST (F5).');
+    if (!Assistant.isOnline()) {
+      // Offline: Curly explains from the result text
+      const tip = last.startsWith('DID NOT COMPILE') ? Curly.explainCompile(last) : Curly.explainRun({ report: last.split('\n'), timedOut: last.includes('TIMED OUT') });
+      this.out('CURLY> ' + tip.replace(/\n/g, ' '));
+      Curly.say(tip);
+      return;
+    }
+    this.ai('Look at my last run result. Explain what is going wrong and WHY, pointing to the line number that causes it. Do not give me the corrected code.', 'WHY');
+  },
+
+  explain(topic) {
+    if (!topic) return this.out('USAGE: EXPLAIN STACK   (OR: EXPLAIN TERNARY, EXPLAIN SUBSTRING...)');
+    this.ai('Explain this Java concept simply, with a tiny example that is NOT the solution to my current problem: ' + topic, 'EXPLAIN');
+  },
+
+  solution() {
+    if (this.current < 0) return;
+    const p = this.problem();
+    const n = this.runs[p.id] || 0;
+    if (n < 2) {
+      Curly.say(`Not yet! Make ${2 - n} more run${n === 1 ? '' : 's'} first.\nStruggling is learning.`, 5000);
+      return this.out(`SOLUTION LOCKED. MAKE AT LEAST 2 RUNS FIRST (YOU HAVE ${n}). STRUGGLING IS LEARNING.`);
+    }
+    this.usedSolution[p.id] = true;
+    this.ai('SHOW SOLUTION: walk me through a correct solution step by step, explaining each block, then show the code. Finish by asking me to close it and retype it from memory.', 'SOLUTION');
+  },
+
+  async ai(message, label) {
+    if (!Assistant.isOnline()) {
+      this.out('CURLY IS IN OFFLINE MODE. ADD A FREE GEMINI KEY IN MENU > SETTINGS FOR FULL AI.');
+      Curly.say('I need an AI key for that one.\nGet a FREE one at aistudio.google.com\nthen MENU > SETTINGS > AI API KEY.\nOffline I can still do HINT and WHY!', 9000);
+      return;
+    }
+    if (this.aiBusy) return this.out('CURLY IS STILL THINKING. ONE QUESTION AT A TIME.');
+    this.aiBusy = true;
+    this.out(`CURLY> [${label}] THINKING...`);
+    Curly.setMood('think');
+    Curly.say('Hmm, let me think...', 0);
+    const reply = await Assistant.ask(message, this.context());
+    this.aiBusy = false;
+    this.out('CURLY> ' + reply.trim().replace(/\n/g, '\n       '));
+    this.out('');
+    Curly.setMood(reply.startsWith('LINK ERROR') ? 'worried' : 'idle', 2000);
+    Curly.say(reply.trim(), 45000);
+  },
+
+  // Everything the AI sees: the problem, your code with line numbers, your last run
+  context() {
+    if (this.current < 0) return 'No problem loaded.';
+    const p = this.problem();
+    let s = `PROBLEM ${p.id}: ${p.title} (${p.difficulty})\nDESCRIPTION:\n${p.description.trim()}\nREQUIRED SIGNATURE: ${p.signature}\nTESTS:\n`;
+    p.tests.forEach(([c, e]) => { s += `  ${c} => ${e}\n`; });
+    s += `MODE: ${this.mode}\nRUNS SO FAR: ${this.runs[p.id] || 0}\nBUILT-IN HINTS USED: ${this.hintsUsed[p.id] || 0}/${p.hints.length}\n`;
+    s += 'CURRENT CODE IN EDITOR (line numbers added):\n';
+    this.el('editor').value.split('\n').forEach((l, i) => { s += `${String(i + 1).padStart(3)}| ${l}\n`; });
+    s += 'LAST RUN RESULT:\n' + (this.lastRun[p.id] || '(not run yet)') + '\n';
+    return s;
+  },
+
+  // ---------------- Timer + header ----------------
+  timerCommand(arg) {
+    if (arg.toUpperCase() === 'OFF') { this.stopTimer(); return this.out('TIMER OFF.'); }
+    const m = parseInt(arg, 10);
+    if (!(m >= 1 && m <= 180)) return this.out('USAGE: TIMER 25   OR   TIMER OFF');
+    this.startTimer(m);
+    this.out(`TIMER SET: ${m} MINUTES.`);
+  },
+  startTimer(min) {
+    this.secondsLeft = min * 60;
+    clearInterval(this.countdown);
+    this.countdown = setInterval(() => this.tick(), 1000);
+    this.updateHeader();
+  },
+  stopTimer() {
+    clearInterval(this.countdown);
+    this.secondsLeft = -1;
+    this.updateHeader();
+  },
+  tick() {
+    if (this.secondsLeft <= 0) return;
+    this.secondsLeft--;
+    this.updateHeader();
+    if (this.secondsLeft === 300) this.out('5 MINUTES LEFT.');
+    if (this.secondsLeft === 0) {
+      clearInterval(this.countdown);
+      Sound.beep(440, 400, 0.06);
+      this.out("*** TIME'S UP ***  IN A REAL INTERVIEW, KEEP TALKING THROUGH YOUR APPROACH.");
+    }
+  },
+
+  updateHeader() {
+    const p = this.current >= 0 ? this.problem() : null;
+    const solved = Problems.list.filter(x => Progress.isSolved(x.id)).length;
+    const time = this.secondsLeft >= 0 ? clock(this.secondsLeft) : '--:--';
+    const h = this.el('work-header');
+    h.textContent = `JAVA-86  |  ${p ? p.id + ' ' + p.title.toUpperCase() : 'NO PROBLEM'}  |  MODE ${this.mode}  |  ${time}  |  ${solved}/${Problems.list.length} SOLVED  |  CURLY ${Assistant.isOnline() ? Assistant.label() : 'OFFLINE'}`;
+    h.classList.toggle('err', this.secondsLeft >= 0 && this.secondsLeft < 300);
+  },
+
+  saveCode() {
+    if (this.current >= 0) CodeStore.set(this.codeKey(), this.el('editor').value);
+  },
+
+  // Console text types out a few characters at a time, like a terminal
+  out(line) {
+    this.pending += line + '\n';
+    if (this.typer) return;
+    const con = this.el('console-out');
+    this.typer = setInterval(() => {
+      if (!this.pending) { clearInterval(this.typer); this.typer = 0; return; }
+      const n = Math.min(this.pending.length, this.pending.length > 600 ? 40 : 8);
+      con.textContent += this.pending.slice(0, n);
+      this.pending = this.pending.slice(n);
+      con.scrollTop = con.scrollHeight;
+    }, 12);
+  },
+
+  // F-keys and shortcuts while the workspace is showing
+  key(e) {
+    const map = { F1: 'HELP', F2: 'HINT', F3: 'REVIEW', F5: 'RUN', F7: 'PREV', F8: 'NEXT', F9: 'LIST', F10: 'MENU' };
+    if (map[e.key]) { e.preventDefault(); this.execute(map[e.key]); return; }
+    if (e.key === 'F6') { e.preventDefault(); this.execute('MODE ' + (this.mode === 'LEARN' ? 'INTERVIEW' : 'LEARN')); return; }
+    if (e.key === 'F4') { e.preventDefault(); this.el('prompt').value = 'ASK '; this.el('prompt').focus(); return; }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); this.execute('RUN'); return; }
+    if (e.key === 'Escape') { e.preventDefault(); this.el('prompt').focus(); }
+  },
+};
