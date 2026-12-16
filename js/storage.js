@@ -45,7 +45,7 @@ const Progress = {
 
 const Settings = {
   data: Object.assign(
-    { phosphor: 'GREEN', glow: true, sound: true, locks: true, provider: 'GEMINI', geminiKey: '', geminiModel: 'gemini-flash-latest', apiKey: '', model: 'claude-sonnet-5-5' },
+    { phosphor: 'GREEN', view: 'FULL', glow: true, sound: true, locks: true, provider: 'GEMINI', geminiKey: '', geminiModel: 'gemini-flash-latest', apiKey: '', model: 'claude-sonnet-5-5' },
     loadJson('j86.settings', {})
   ),
 
@@ -55,6 +55,7 @@ const Settings = {
   apply() {
     document.body.classList.toggle('amber', this.data.phosphor === 'AMBER');
     document.body.classList.toggle('no-glow', !this.data.glow);
+    document.body.classList.toggle('desk', this.data.view === 'DESK');
     Sound.enabled = this.data.sound;
   },
 };

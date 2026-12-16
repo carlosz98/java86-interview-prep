@@ -49,7 +49,7 @@
         <div class="footer" id="victory-footer"></div>
       </section>
 
-      <!-- WORKSPACE -->
+      <!-- WORKSPACE: problem on the left, code + console on the right (like Programiz) -->
       <section class="screen" id="screen-work">
         <div class="header" id="work-header"></div>
         <div class="work-grid">
@@ -57,27 +57,32 @@
             <legend>PROBLEM</legend>
             <pre class="problem" id="problem-text"></pre>
           </fieldset>
-          <fieldset class="frame editor-frame">
-            <legend>EDITOR</legend>
-            <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
-            <!-- Curly, the {} tutor mascot -->
-            <div class="curly" id="curly" title="Click me to ask a question">
-              <div class="bubble" id="curly-bubble"></div>
-              <div class="face" id="curly-face">{•‿•}</div>
+          <div class="right-col">
+            <fieldset class="frame editor-frame">
+              <legend>EDITOR</legend>
+              <div class="editor-wrap">
+                <pre class="gutter" id="gutter">1</pre>
+                <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+              </div>
+              <!-- Curly, the {} tutor mascot -->
+              <div class="curly" id="curly" title="Click me to ask a question">
+                <div class="bubble" id="curly-bubble"></div>
+                <div class="face" id="curly-face">{•‿•}</div>
+              </div>
+            </fieldset>
+            <!-- Pop-up console: click the bar (or Ctrl+`) to show/hide -->
+            <fieldset class="frame console-frame collapsed" id="console-frame">
+              <legend class="console-toggle" id="console-toggle" title="Click or press Ctrl+` to show/hide">
+                <span id="console-arrow">&#9650;</span> CONSOLE / AI
+              </legend>
+              <div class="console-preview" id="console-preview">CLICK TO OPEN THE CONSOLE</div>
+              <pre class="console" id="console-out"></pre>
+            </fieldset>
+            <div class="prompt-row">
+              <span>&gt;</span>
+              <input id="prompt" spellcheck="false" autocomplete="off" placeholder="TYPE HELP, OR ASK CURLY A QUESTION ENDING IN ?">
             </div>
-          </fieldset>
-        </div>
-        <!-- Pop-up console: click the bar (or Ctrl+`) to show/hide -->
-        <fieldset class="frame console-frame collapsed" id="console-frame">
-          <legend class="console-toggle" id="console-toggle" title="Click or press Ctrl+` to show/hide">
-            <span id="console-arrow">&#9650;</span> CONSOLE / AI
-          </legend>
-          <div class="console-preview" id="console-preview">CLICK TO OPEN THE CONSOLE</div>
-          <pre class="console" id="console-out"></pre>
-        </fieldset>
-        <div class="prompt-row">
-          <span>&gt;</span>
-          <input id="prompt" spellcheck="false" autocomplete="off" placeholder="TYPE HELP, OR ASK CURLY A QUESTION ENDING IN ?">
+          </div>
         </div>
         <div class="footer status" id="work-status">F1 HELP  F2 HINT  F3 REVIEW  F4 ASK  F5/CTRL+ENTER RUN  F6 MODE  F7 PREV  F8 NEXT  F9 LIST  F10 MENU  CTRL+` CONSOLE  ESC PROMPT</div>
       </section>

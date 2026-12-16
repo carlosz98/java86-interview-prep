@@ -36,8 +36,9 @@ const MenuView = {
     if (this.screen.key && this.screen.key(e) === true) { this.draw(); return; }
     if (e.key === 'ArrowUp' && n) { this.selected = (this.selected + n - 1) % n; Sound.beep(1200, 12, 0.02); }
     else if (e.key === 'ArrowDown' && n) { this.selected = (this.selected + 1) % n; Sound.beep(1200, 12, 0.02); }
-    else if (e.key === 'Enter' && n) { this.screen.activate(this.selected); return; }
-    else if (e.key === 'Escape' && this.screen.back) { this.screen.back(); return; }
+    // preventDefault stops the same key press from also typing into the editor that opens next
+    else if (e.key === 'Enter' && n) { e.preventDefault(); this.screen.activate(this.selected); return; }
+    else if (e.key === 'Escape' && this.screen.back) { e.preventDefault(); this.screen.back(); return; }
     else return;
     e.preventDefault();
     this.draw();
@@ -137,7 +138,7 @@ const SelectMenu = {
     this.lockedMsg = false;
     if (e.key === 'ArrowRight') { this.page = (this.page + 1) % pages; MenuView.selected = 0; Sound.beep(800, 20, 0.03); e.preventDefault(); return true; }
     if (e.key === 'ArrowLeft') { this.page = (this.page + pages - 1) % pages; MenuView.selected = 0; Sound.beep(800, 20, 0.03); e.preventDefault(); return true; }
-    if (e.key === 'i' || e.key === 'I') { this.open(MenuView.selected, 'INTERVIEW'); return false; }
+    if (e.key === 'i' || e.key === 'I') { e.preventDefault(); this.open(MenuView.selected, 'INTERVIEW'); return false; }
     return false;
   },
 
@@ -219,6 +220,7 @@ const SettingsMenu = {
     const gemini = s.provider === 'GEMINI';
     let h = `\nSETTINGS\n<div class="dim">${rule}</div>\n`;
     h += item(`PHOSPHOR ........ ${s.phosphor}`);
+    h += item(`MONITOR VIEW .... ${s.view === 'DESK' ? 'DESK (WHOLE COMPUTER)' : 'FULL WINDOW'}`);
     h += item(`GLOW ............ ${onOff(s.glow)}`);
     h += item(`SOUND ........... ${onOff(s.sound)}`);
     h += item(`TRACK LOCKS ..... ${onOff(s.locks)}`);
@@ -246,11 +248,12 @@ Without a key, Curly gives offline tips.</div>`;
     const s = Settings.data;
     const gemini = s.provider === 'GEMINI';
     if (i === 0) s.phosphor = s.phosphor === 'GREEN' ? 'AMBER' : 'GREEN';
-    if (i === 1) s.glow = !s.glow;
-    if (i === 2) s.sound = !s.sound;
-    if (i === 3) s.locks = !s.locks;
-    if (i === 4) { s.provider = gemini ? 'CLAUDE' : 'GEMINI'; Assistant.clearHistory(); }
-    if (i === 5) {
+    if (i === 1) s.view = s.view === 'DESK' ? 'FULL' : 'DESK';
+    if (i === 2) s.glow = !s.glow;
+    if (i === 3) s.sound = !s.sound;
+    if (i === 4) s.locks = !s.locks;
+    if (i === 5) { s.provider = gemini ? 'CLAUDE' : 'GEMINI'; Assistant.clearHistory(); }
+    if (i === 6) {
       const k = prompt(gemini
         ? 'Paste your FREE Gemini API key from aistudio.google.com.\nLeave empty to remove it.'
         : 'Paste your Anthropic API key (starts with sk-ant-).\nLeave empty to remove it.', (gemini ? s.geminiKey : s.apiKey) || '');
@@ -259,17 +262,17 @@ Without a key, Curly gives offline tips.</div>`;
         Assistant.clearHistory();
       }
     }
-    if (i === 6) {
+    if (i === 7) {
       const m = prompt(gemini ? 'Gemini model name:' : 'Claude model name:', gemini ? s.geminiModel : s.model);
       if (m) { if (gemini) s.geminiModel = m.trim(); else s.model = m.trim(); }
     }
-    if (i === 7) {
+    if (i === 8) {
       if (!this.confirmReset) { this.confirmReset = true; Sound.beep(300, 120, 0.04); MenuView.draw(); return; }
       Progress.reset();
       this.confirmReset = false;
       Sound.beep(200, 300, 0.05);
     }
-    if (i === 8) { MenuView.open(MainMenu); return; }
+    if (i === 9) { MenuView.open(MainMenu); return; }
     Settings.save();
     Settings.apply();
     Work.updateHeader();
@@ -363,6 +366,7 @@ const Victory = {
   },
 
   key(e) {
+    e.preventDefault();
     if (!this.ready()) { this.start -= 10000; this.starsShown = this.info.stars; return; }
     if (e.key === 'ArrowUp') this.selected = (this.selected + 2) % 3;
     else if (e.key === 'ArrowDown') this.selected = (this.selected + 1) % 3;

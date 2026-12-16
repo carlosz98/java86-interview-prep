@@ -27,9 +27,12 @@ const Work = {
         e.preventDefault();
         const s = editor.selectionStart;
         editor.setRangeText('    ', s, editor.selectionEnd, 'end');
+        this.saveCode();
       }
     });
-    editor.addEventListener('input', () => this.saveCode());
+    editor.addEventListener('input', () => { this.saveCode(); this.updateGutter(); });
+    // Keep the line numbers lined up with the code while scrolling
+    editor.addEventListener('scroll', () => { this.el('gutter').scrollTop = editor.scrollTop; });
     const prompt = this.el('prompt');
     prompt.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
@@ -49,6 +52,15 @@ const Work = {
         ? 'Ask me anything about Java\nor this problem!'
         : 'Type HINT, or WHY after a run.\nAdd a free Gemini key in\nSETTINGS and I can answer anything!', 6000);
     });
+  },
+
+  // Line numbers next to the editor
+  updateGutter() {
+    const n = this.el('editor').value.split('\n').length;
+    let text = '';
+    for (let i = 1; i <= n; i++) text += i + '\n';
+    this.el('gutter').textContent = text;
+    this.el('gutter').scrollTop = this.el('editor').scrollTop;
   },
 
   // ---------------- Pop-up console ----------------
@@ -201,6 +213,7 @@ const Work = {
     // Put the cursor at the top so the editor shows the start of the code
     editor.setSelectionRange(0, 0);
     editor.scrollTop = 0;
+    this.updateGutter();
 
     this.out(`LOADED ${p.id}  ${p.title.toUpperCase()}  [${p.difficulty}]  MODE ${this.mode}`);
     if (this.mode === 'INTERVIEW') {
@@ -220,6 +233,7 @@ const Work = {
     const p = this.problem();
     this.el('editor').value = this.mode === 'LEARN' ? Problems.learnStarter(p) : Problems.interviewStarter(p);
     this.saveCode();
+    this.updateGutter();
     this.out('STARTER CODE RESTORED.');
   },
 
