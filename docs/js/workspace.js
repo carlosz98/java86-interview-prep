@@ -206,7 +206,24 @@ const Work = {
     const code = this.el('editor').value;
     this.saveCode();
     this.running = true;
-    if (Runner.state !== 'ready') this.out('WAITING FOR THE JAVA RUNTIME TO LOAD (FIRST TIME TAKES A FEW SECONDS)...');
+
+    // The very first run is slow: explain why, so nobody thinks it froze
+    const firstRun = Runner.runCount === 0 && !code.includes('___');
+    let waitTimer = 0;
+    if (firstRun) {
+      this.out('FIRST RUN: PLEASE WAIT 10-30 SECONDS. THIS ONLY HAPPENS ONCE.');
+      this.out('  YOUR BROWSER IS DOWNLOADING AND STARTING A REAL JAVA VIRTUAL MACHINE');
+      this.out('  (CHEERPJ) PLUS THE JAVA COMPILER (~18 MB), THEN WARMING THEM UP.');
+      this.out('  AFTER THIS, RUNS TAKE JUST A FEW SECONDS. NEXT VISITS ARE FASTER TOO (CACHED).');
+      const started = Date.now();
+      const tick = () => {
+        const sec = Math.floor((Date.now() - started) / 1000);
+        const step = Runner.state !== 'ready' ? 'Downloading the Java runtime' : 'Starting the compiler';
+        Curly.say(`First run! Brewing Java...\n${step}${'.'.repeat(1 + (sec % 3))}\n${sec}s  (usually 10-30s, only once)`, 0);
+      };
+      tick();
+      waitTimer = setInterval(tick, 1000);
+    }
     this.out('COMPILING ' + p.id + '...');
     Curly.setMood('think');
     let r;
@@ -218,6 +235,8 @@ const Work = {
       r.precheckFailed = true;
       r.compileErrors = 'RUN ERROR: ' + (e.message || e);
     }
+    clearInterval(waitTimer);
+    if (firstRun) Curly.hide();
     this.running = false;
     this.showResult(p, r);
   },

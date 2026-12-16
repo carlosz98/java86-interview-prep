@@ -65,5 +65,8 @@ function powerOn() {
     document.querySelector('#screen-power .power-box').insertAdjacentHTML('beforeend',
       '<br><div class="err">COULD NOT LOAD PROBLEMS: ' + esc(e.message || e) + '</div>');
   }
-  Runner.init(); // don't wait: it loads while the boot plays
+  // Don't wait: the Java runtime loads while the boot plays. Refresh the menu's status line when it's done.
+  Runner.init().then(() => {
+    if (Nav.current === 'screen-menu' && MenuView.screen === MainMenu) MenuView.draw();
+  });
 })();

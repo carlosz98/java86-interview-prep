@@ -67,7 +67,8 @@ const MainMenu = {
     h += `<div class="dim">${rule}</div>\n`;
     h += item(next ? `CONTINUE        ${next.id}  ${next.title.toUpperCase()}` : 'CONTINUE');
     this.OPTIONS.forEach(o => { h += item(o); });
-    h += `\n<div class="dim">JAVA RUNTIME: ${Runner.state === 'ready' ? 'READY' : Runner.state === 'failed' ? 'FAILED TO LOAD (' + esc(Runner.error) + ')' : 'LOADING...'}</div>`;
+    h += `\n<div class="dim">JAVA RUNTIME: ${Runner.state === 'ready' ? 'READY' : Runner.state === 'failed' ? 'FAILED TO LOAD (' + esc(Runner.error) + '). TRY RELOADING.' : 'LOADING IN THE BACKGROUND... (FIRST VISIT ONLY: A REAL JAVA VM IS DOWNLOADING)'}</div>`;
+    h += `<div class="dim">TIP: YOUR FIRST RUN TAKES 10-30 SECONDS WHILE THE COMPILER WARMS UP. AFTER THAT IT'S QUICK.</div>`;
     h += `<div class="dim">CURLY: ${Assistant.isOnline() ? 'FULL AI (' + Assistant.label() + ')' : 'OFFLINE TIPS. ADD A FREE GEMINI KEY IN SETTINGS FOR FULL AI.'}</div>`;
     return h;
   },
