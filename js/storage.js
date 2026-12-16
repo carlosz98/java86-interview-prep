@@ -45,7 +45,7 @@ const Progress = {
 
 const Settings = {
   data: Object.assign(
-    { phosphor: 'GREEN', view: 'MONITOR', glow: true, sound: true, locks: true, provider: 'GEMINI', geminiKey: '', geminiModel: 'gemini-flash-latest', apiKey: '', model: 'claude-sonnet-5-5' },
+    { phosphor: 'GREEN', view: 'MONITOR', glow: true, sound: true, locks: true, autoPair: true, provider: 'GEMINI', geminiKey: '', geminiModel: 'gemini-flash-latest', apiKey: '', model: 'claude-sonnet-5-5' },
     loadJson('j86.settings', {})
   ),
 

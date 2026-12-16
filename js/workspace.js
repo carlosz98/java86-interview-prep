@@ -21,16 +21,9 @@ const Work = {
 
   init() {
     const editor = this.el('editor');
-    // Tab inserts 4 spaces instead of leaving the editor
-    editor.addEventListener('keydown', e => {
-      if (e.key === 'Tab') {
-        e.preventDefault();
-        const s = editor.selectionStart;
-        editor.setRangeText('    ', s, editor.selectionEnd, 'end');
-        this.saveCode();
-      }
-    });
-    editor.addEventListener('input', () => { this.saveCode(); this.updateGutter(); });
+    // Auto-closing brackets, smart Enter, snippets (js/editor.js)
+    EditorAssist.attach(editor, () => { this.saveCode(); this.updateGutter(); Curly.watchTyping(); });
+    editor.addEventListener('input', () => { this.saveCode(); this.updateGutter(); Curly.watchTyping(); });
     // Keep the line numbers lined up with the code while scrolling
     editor.addEventListener('scroll', () => { this.el('gutter').scrollTop = editor.scrollTop; });
     const prompt = this.el('prompt');
@@ -44,14 +37,8 @@ const Work = {
     // Pop-up console: click the bar or the preview line to show/hide it
     this.el('console-toggle').addEventListener('click', () => this.toggleConsole());
     this.el('console-preview').addEventListener('click', () => this.toggleConsole(true));
-    this.el('curly').addEventListener('click', () => {
-      if (Curly.bubble.classList.contains('show')) { Curly.hide(); return; }
-      prompt.value = 'ASK ';
-      prompt.focus();
-      Curly.say(Assistant.isOnline()
-        ? 'Ask me anything about Java\nor this problem!'
-        : 'Type HINT, or WHY after a run.\nAdd a free Gemini key in\nSETTINGS and I can answer anything!', 6000);
-    });
+    // Click Curly to open his menu of actions
+    this.el('curly-face').addEventListener('click', () => Curly.menu());
   },
 
   // Line numbers next to the editor
@@ -151,6 +138,7 @@ const Work = {
       '  TIMER 25 / OFF    SET OR STOP THE COUNTDOWN',
       '  CONSOLE           SHOW/HIDE THE CONSOLE              (CTRL+`)',
       '  VIEW              MONITOR VIEW / ZOOMED-IN VIEW      (ALT+Z)',
+      'EDITOR: { ( [ " CLOSE THEMSELVES. TAB AFTER sout fori fore ife whl EXPANDS A SNIPPET.',
       '  CLS               CLEAR THE CONSOLE',
       'TIP: ANY LINE ENDING IN ? IS SENT TO CURLY.',
       '',
@@ -205,8 +193,8 @@ const Work = {
     this.problemStart = Date.now();
     Progress.setLast(p.id);
     Assistant.clearHistory();
-    Curly.hide();
     Curly.setMood('idle');
+    setTimeout(() => Curly.greet(p, this.mode), 400);
 
     this.el('problem-text').innerHTML = Problems.describe(p, this.mode, Progress.isSolved(p.id));
     this.el('problem-text').scrollTop = 0;
@@ -304,7 +292,7 @@ const Work = {
       this.out('  TYPE WHY FOR HELP READING THE ERROR.');
       this.out('');
       Curly.setMood('worried', 3000);
-      Curly.say(Curly.explainCompile(r.compileErrors));
+      Curly.say(Curly.explainCompile(r.compileErrors), 15000, [{ label: 'EXPLAIN MORE', cmd: 'WHY' }, { label: 'HINT', cmd: 'HINT' }]);
       this.updateHeader();
       return;
     }
@@ -338,7 +326,7 @@ const Work = {
     this.out('  TYPE WHY TO UNDERSTAND THE FAILURE, OR HINT (F2) FOR A NUDGE.');
     this.out('');
     Curly.setMood('worried', 3000);
-    Curly.say(Curly.explainRun(r));
+    Curly.say(Curly.explainRun(r), 15000, [{ label: 'WHY?', cmd: 'WHY' }, { label: 'HINT', cmd: 'HINT' }]);
     this.updateHeader();
   },
 
@@ -370,6 +358,17 @@ const Work = {
 
   ask(q) {
     if (!q) return this.out('USAGE: ASK WHY DOES MY BASE CASE NEVER STOP?');
+    // Without an AI key, Curly still answers common questions with a small code preview
+    if (!Assistant.isOnline()) {
+      const a = Curly.offlineAnswer(q);
+      if (a) {
+        this.out('CURLY> ' + a.text);
+        this.out('');
+        Curly.setMood('wow', 1500);
+        Curly.say(a.text, 30000, [{ label: 'GIVE ME A HINT', cmd: 'HINT' }, { label: 'GOT IT', cmd: 'NOOP' }], a.preview);
+        return;
+      }
+    }
     this.ai(q, 'ASK');
   },
 
@@ -424,10 +423,12 @@ const Work = {
     Curly.say('Hmm, let me think...', 0);
     const reply = await Assistant.ask(message, this.context());
     this.aiBusy = false;
-    this.out('CURLY> ' + reply.trim().replace(/\n/g, '\n       '));
+    const { text, preview } = Curly.splitPreview(reply);
+    this.out('CURLY> ' + text.replace(/\n/g, '\n       '));
+    if (preview) this.out('       PREVIEW:\n' + preview.split('\n').map(l => '         ' + l).join('\n'));
     this.out('');
     Curly.setMood(reply.startsWith('LINK ERROR') ? 'worried' : 'idle', 2000);
-    Curly.say(reply.trim(), 45000);
+    Curly.say(text, 60000, [{ label: 'ASK MORE', cmd: 'ASK' }, { label: 'THANKS', cmd: 'NOOP' }], preview);
   },
 
   // Everything the AI sees: the problem, your code with line numbers, your last run
@@ -466,7 +467,11 @@ const Work = {
     if (this.secondsLeft <= 0) return;
     this.secondsLeft--;
     this.updateHeader();
-    if (this.secondsLeft === 300) this.out('5 MINUTES LEFT.');
+    if (this.secondsLeft === 300) {
+      this.out('5 MINUTES LEFT.');
+      Curly.setMood('wow', 2000);
+      Curly.say('5 minutes left! If you are stuck, write the simplest version that passes SOME tests.', 8000, [{ label: 'RUN IT', cmd: 'RUN' }]);
+    }
     if (this.secondsLeft === 0) {
       clearInterval(this.countdown);
       Sound.beep(440, 400, 0.06);

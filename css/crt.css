@@ -408,9 +408,8 @@ body.zoom .chin { display: none; }
   display: none;
   max-width: min(26em, 52cqw);
   min-width: 16em;
-  max-height: 14em;
+  max-height: min(26em, 62cqh);
   overflow-y: auto;
-  white-space: pre-wrap;
   background: var(--bg);
   border: 1px solid var(--fg);
   padding: .5em .7em;
@@ -420,6 +419,29 @@ body.zoom .chin { display: none; }
   box-shadow: 0 0 12px color-mix(in srgb, var(--fg) 25%, transparent);
 }
 .curly .bubble.show { display: block; }
+.curly .bubble-text { white-space: pre-wrap; }
+.curly .bubble-label { color: var(--dim); font-size: .75em; letter-spacing: 2px; margin-top: .6em; }
+.curly .bubble-code {
+  margin: .25em 0 0;
+  font: inherit;
+  white-space: pre;
+  overflow-x: auto;
+  border-left: 2px solid var(--fg);
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  padding: .4em .6em;
+}
+.curly .bubble-actions { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .6em; }
+.curly .bubble-actions button {
+  font: inherit;
+  font-size: .85em;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid var(--dim);
+  padding: .1em .6em;
+  cursor: pointer;
+  text-shadow: var(--glow);
+}
+.curly .bubble-actions button:hover { background: var(--fg); color: var(--bg); text-shadow: none; }
 .curly .bubble::after {
   content: "";
   position: absolute;

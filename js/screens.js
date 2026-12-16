@@ -224,6 +224,7 @@ const SettingsMenu = {
     h += item(`GLOW ............ ${onOff(s.glow)}`);
     h += item(`SOUND ........... ${onOff(s.sound)}`);
     h += item(`TRACK LOCKS ..... ${onOff(s.locks)}`);
+    h += item(`AUTO-CLOSE {} ... ${onOff(s.autoPair !== false)}   (BRACKETS, SMART ENTER, SNIPPETS)`);
     h += item(`AI PROVIDER ..... ${gemini ? 'GEMINI (FREE KEY)' : 'CLAUDE (PAID KEY)'}`);
     h += item(`AI API KEY ...... ${mask(gemini ? s.geminiKey : s.apiKey)}`);
     h += item(`AI MODEL ........ ${gemini ? s.geminiModel : s.model}`);
@@ -252,8 +253,9 @@ Without a key, Curly gives offline tips.</div>`;
     if (i === 2) s.glow = !s.glow;
     if (i === 3) s.sound = !s.sound;
     if (i === 4) s.locks = !s.locks;
-    if (i === 5) { s.provider = gemini ? 'CLAUDE' : 'GEMINI'; Assistant.clearHistory(); }
-    if (i === 6) {
+    if (i === 5) s.autoPair = s.autoPair === false;
+    if (i === 6) { s.provider = gemini ? 'CLAUDE' : 'GEMINI'; Assistant.clearHistory(); }
+    if (i === 7) {
       const k = prompt(gemini
         ? 'Paste your FREE Gemini API key from aistudio.google.com.\nLeave empty to remove it.'
         : 'Paste your Anthropic API key (starts with sk-ant-).\nLeave empty to remove it.', (gemini ? s.geminiKey : s.apiKey) || '');
@@ -262,17 +264,17 @@ Without a key, Curly gives offline tips.</div>`;
         Assistant.clearHistory();
       }
     }
-    if (i === 7) {
+    if (i === 8) {
       const m = prompt(gemini ? 'Gemini model name:' : 'Claude model name:', gemini ? s.geminiModel : s.model);
       if (m) { if (gemini) s.geminiModel = m.trim(); else s.model = m.trim(); }
     }
-    if (i === 8) {
+    if (i === 9) {
       if (!this.confirmReset) { this.confirmReset = true; Sound.beep(300, 120, 0.04); MenuView.draw(); return; }
       Progress.reset();
       this.confirmReset = false;
       Sound.beep(200, 300, 0.05);
     }
-    if (i === 9) { MenuView.open(MainMenu); return; }
+    if (i === 10) { MenuView.open(MainMenu); return; }
     Settings.save();
     Settings.apply();
     Work.updateHeader();

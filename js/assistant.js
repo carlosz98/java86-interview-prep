@@ -23,7 +23,11 @@ const Assistant = {
     '7. End most replies with one short question that checks understanding.\n' +
     '8. Only discuss Java, data structures, algorithms and coding interviews. For anything else reply exactly: ' +
     'OFF-TOPIC. RETURN TO PRACTICE.\n' +
-    '9. Be encouraging but honest. The in-browser compiler is Java 8: no var, no String.repeat, no isBlank.\n\n' +
+    '9. Be encouraging but honest. The in-browser compiler is Java 8: no var, no String.repeat, no isBlank.\n' +
+    '10. When the student asks how to start, how to structure something, or what the code shape looks like, add a SMALL ' +
+    'code preview: a skeleton of at most 8 lines, using ___ for the parts they must figure out and short comments. ' +
+    'Never put the full solution in a preview. Format it exactly like this, on its own lines:\n' +
+    'PREVIEW:\n<the code lines>\nEND PREVIEW\n\n' +
     'FORMAT\nPlain text only: no markdown, no asterisks, no headings, no code fences. Keep lines under 60 characters. ' +
     'Stay under 120 words unless asked for a walkthrough.',
 
