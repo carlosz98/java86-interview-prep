@@ -45,7 +45,7 @@ const Progress = {
 
 const Settings = {
   data: Object.assign(
-    { phosphor: 'GREEN', view: 'FULL', glow: true, sound: true, locks: true, provider: 'GEMINI', geminiKey: '', geminiModel: 'gemini-flash-latest', apiKey: '', model: 'claude-sonnet-5-5' },
+    { phosphor: 'GREEN', view: 'MONITOR', glow: true, sound: true, locks: true, provider: 'GEMINI', geminiKey: '', geminiModel: 'gemini-flash-latest', apiKey: '', model: 'claude-sonnet-5-5' },
     loadJson('j86.settings', {})
   ),
 
@@ -55,12 +55,43 @@ const Settings = {
   apply() {
     document.body.classList.toggle('amber', this.data.phosphor === 'AMBER');
     document.body.classList.toggle('no-glow', !this.data.glow);
-    document.body.classList.toggle('desk', this.data.view === 'DESK');
+    // Two views: MONITOR (computer on the desk) or ZOOM (screen fills the window)
+    const zoom = this.data.view === 'ZOOM';
+    document.body.classList.toggle('desk', !zoom);
+    document.body.classList.toggle('zoom', zoom);
+    const btn = document.getElementById('view-btn');
+    if (btn) btn.innerHTML = zoom ? '&#10529; MONITOR VIEW' : '&#10530; ZOOM IN';
     Sound.enabled = this.data.sound;
   },
 };
 
 // Saved editor code per problem + mode, so a refresh doesn't lose your work
+// Flips between the two views with a smooth camera zoom.
+// How it works ("FLIP" animation): measure where the screen is now, switch the layout,
+// then start the whole computer scaled/moved so the screen looks like it hasn't moved yet,
+// and animate it to its new place. Zoom in = the screen grows out of the monitor;
+// zoom out = it shrinks back into the monitor on the desk.
+function toggleView() {
+  const computer = document.querySelector('.computer');
+  const glass = document.getElementById('glass');
+  const before = glass.getBoundingClientRect();
+
+  Settings.data.view = Settings.data.view === 'ZOOM' ? 'MONITOR' : 'ZOOM';
+  Settings.save();
+  Settings.apply();
+
+  const after = glass.getBoundingClientRect();
+  const scale = before.width / after.width;
+  const dx = before.left - after.left * scale;
+  const dy = before.top - after.top * scale;
+  computer.style.transformOrigin = '0 0';
+  computer.animate(
+    [{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: 'none' }],
+    { duration: 480, easing: 'cubic-bezier(.22, .9, .25, 1)' }
+  );
+  if (typeof Sound !== 'undefined') Sound.beep(Settings.data.view === 'ZOOM' ? 880 : 520, 60, 0.03);
+}
+
 const CodeStore = {
   data: loadJson('j86.code', {}),
   get(key) { return this.data[key]; },

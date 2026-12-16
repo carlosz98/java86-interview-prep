@@ -220,7 +220,7 @@ const SettingsMenu = {
     const gemini = s.provider === 'GEMINI';
     let h = `\nSETTINGS\n<div class="dim">${rule}</div>\n`;
     h += item(`PHOSPHOR ........ ${s.phosphor}`);
-    h += item(`MONITOR VIEW .... ${s.view === 'DESK' ? 'DESK (WHOLE COMPUTER)' : 'FULL WINDOW'}`);
+    h += item(`VIEW ............ ${s.view === 'ZOOM' ? 'ZOOM (SCREEN FILLS THE WINDOW)' : 'MONITOR (COMPUTER ON THE DESK)'}`);
     h += item(`GLOW ............ ${onOff(s.glow)}`);
     h += item(`SOUND ........... ${onOff(s.sound)}`);
     h += item(`TRACK LOCKS ..... ${onOff(s.locks)}`);
@@ -248,7 +248,7 @@ Without a key, Curly gives offline tips.</div>`;
     const s = Settings.data;
     const gemini = s.provider === 'GEMINI';
     if (i === 0) s.phosphor = s.phosphor === 'GREEN' ? 'AMBER' : 'GREEN';
-    if (i === 1) s.view = s.view === 'DESK' ? 'FULL' : 'DESK';
+    if (i === 1) { toggleView(); MenuView.draw(); return; }
     if (i === 2) s.glow = !s.glow;
     if (i === 3) s.sound = !s.sound;
     if (i === 4) s.locks = !s.locks;

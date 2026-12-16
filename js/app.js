@@ -29,6 +29,8 @@ const Nav = {
 
 // Sends every key press to whichever screen is showing
 document.addEventListener('keydown', e => {
+  // Alt+Z switches views from anywhere
+  if (e.altKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); toggleView(); return; }
   switch (Nav.current) {
     case 'screen-power': powerOn(); break;
     case 'screen-boot': e.preventDefault(); Boot.skip(); break;
@@ -40,6 +42,7 @@ document.addEventListener('keydown', e => {
 
 document.getElementById('screen-power').addEventListener('click', powerOn);
 document.getElementById('power-btn').addEventListener('click', powerOn);
+document.getElementById('view-btn').addEventListener('click', e => { e.stopPropagation(); toggleView(); });
 document.getElementById('screen-boot').addEventListener('click', () => Boot.skip());
 
 let powered = false;

@@ -122,6 +122,7 @@ const Work = {
       case 'SOLUTION': return this.solution();
       case 'TIMER': return this.timerCommand(arg);
       case 'CONSOLE': return this.toggleConsole();
+      case 'VIEW': case 'ZOOM': return toggleView();
       case 'CLS': case 'CLEAR': this.pending = ''; this.el('console-out').textContent = ''; return;
       default:
         if (line.endsWith('?')) return this.ask(line);
@@ -149,6 +150,7 @@ const Work = {
       '  SOLUTION          AI: GUIDED WALKTHROUGH (AFTER 2 RUNS)',
       '  TIMER 25 / OFF    SET OR STOP THE COUNTDOWN',
       '  CONSOLE           SHOW/HIDE THE CONSOLE              (CTRL+`)',
+      '  VIEW              MONITOR VIEW / ZOOMED-IN VIEW      (ALT+Z)',
       '  CLS               CLEAR THE CONSOLE',
       'TIP: ANY LINE ENDING IN ? IS SENT TO CURLY.',
       '',
@@ -206,7 +208,7 @@ const Work = {
     Curly.hide();
     Curly.setMood('idle');
 
-    this.el('problem-text').textContent = Problems.describe(p, this.mode, Progress.isSolved(p.id));
+    this.el('problem-text').innerHTML = Problems.describe(p, this.mode, Progress.isSolved(p.id));
     this.el('problem-text').scrollTop = 0;
     const editor = this.el('editor');
     editor.value = CodeStore.get(this.codeKey()) ?? (this.mode === 'LEARN' ? Problems.learnStarter(p) : Problems.interviewStarter(p));
@@ -325,7 +327,7 @@ const Work = {
       this.out(`  *** ALL TESTS PASSED ***   ${starText(stars)}   TIME ${clock(seconds)}`);
       this.out('');
       this.stopTimer();
-      this.el('problem-text').textContent = Problems.describe(p, this.mode, true);
+      this.el('problem-text').innerHTML = Problems.describe(p, this.mode, true);
       Curly.setMood('happy', 4000);
       Curly.hide();
       this.updateHeader();
@@ -472,13 +474,15 @@ const Work = {
     }
   },
 
+  // Header: what you're working on (left) and your status (right)
   updateHeader() {
     const p = this.current >= 0 ? this.problem() : null;
     const solved = Problems.list.filter(x => Progress.isSolved(x.id)).length;
-    const time = this.secondsLeft >= 0 ? clock(this.secondsLeft) : '--:--';
-    const h = this.el('work-header');
-    h.textContent = `JAVA-86  |  ${p ? p.id + ' ' + p.title.toUpperCase() : 'NO PROBLEM'}  |  MODE ${this.mode}  |  ${time}  |  ${solved}/${Problems.list.length} SOLVED  |  CURLY ${Assistant.isOnline() ? Assistant.label() : 'OFFLINE'}`;
-    h.classList.toggle('err', this.secondsLeft >= 0 && this.secondsLeft < 300);
+    const timer = this.secondsLeft >= 0 ? `<span class="${this.secondsLeft < 300 ? 'err' : ''}">${clock(this.secondsLeft)}</span>  ·  ` : '';
+    const curly = Assistant.isOnline() ? 'CURLY: ' + Assistant.label() : 'CURLY: OFFLINE TIPS';
+    this.el('work-header').innerHTML =
+      `<span class="h-left">JAVA-86  <span class="dim">/</span>  ${p ? esc(p.id + '  ' + p.title.toUpperCase()) : 'NO PROBLEM'}</span>` +
+      `<span class="h-right dim">${timer}${this.mode}  ·  ${solved}/${Problems.list.length} SOLVED  ·  ${curly}</span>`;
   },
 
   saveCode() {

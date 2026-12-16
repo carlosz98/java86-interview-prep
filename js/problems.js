@@ -69,20 +69,23 @@ const Problems = {
     return out.join('');
   },
 
+  // The PROBLEM panel, laid out like a page: title, one info line, description,
+  // then small headings. Bright text = what you need; dim text = extra info.
   describe(p, mode, solved) {
-    let s = `PROBLEM ${p.id}   [${p.difficulty}]${solved ? '   [SOLVED]' : ''}\n${p.title.toUpperCase()}\n\n`;
-    s += `TRACK ${p.track}: ${p.trackName}\n`;
-    if (p.tags) s += `TAGS: ${p.tags}\n`;
-    if (p.source) s += `SOURCE: ${p.source}\n`;
-    if (p.leetcode) s += `LEETCODE: ${p.leetcode}\n`;
-    s += '\n' + this.reflow(p.description) + '\n';
-    if (p.examples.length) s += '\nEXAMPLES\n' + p.examples.map(e => '  ' + e).join('\n') + '\n';
-    s += `\nSIGNATURE\n  ${p.signature}\n\nTESTS: ${p.tests.length} CHECKS RUN WHEN YOU PRESS F5\n\n`;
-    s += mode === 'LEARN'
-      ? 'MODE LEARN: FILL IN THE ___ BLANKS.\nHINT (F2) ANY TIME.\n'
-      : 'MODE INTERVIEW: WRITE IT FROM SCRATCH.\nHINTS UNLOCK AFTER YOUR FIRST RUN.\n';
-    s += 'WRITE ONLY THE METHOD(S): NO class, NO main().\n';
-    return s;
+    const meta = [p.id, p.difficulty, p.tags, p.leetcode ? 'LEETCODE ' + p.leetcode : ''].filter(Boolean).join('  ·  ');
+    let h = `<div class="p-title">${esc(p.title.toUpperCase())}${solved ? ' <span class="p-solved">[SOLVED]</span>' : ''}</div>`;
+    h += `<div class="p-meta">${esc(meta)}</div>`;
+    h += `<div class="p-body">${esc(this.reflow(p.description))}</div>`;
+    if (p.examples.length) {
+      h += `<div class="p-h">EXAMPLES</div><div class="p-code">${p.examples.map(esc).join('\n')}</div>`;
+    }
+    h += `<div class="p-h">YOUR METHOD</div><div class="p-code">${esc(p.signature)}</div>`;
+    const tip = mode === 'LEARN'
+      ? `LEARN MODE: FILL IN EVERY ___  ·  F2 HINT  ·  F5 RUNS ${p.tests.length} TESTS`
+      : `INTERVIEW MODE: WRITE IT FROM SCRATCH  ·  HINTS AFTER YOUR FIRST RUN  ·  F5 RUNS ${p.tests.length} TESTS`;
+    h += `<div class="p-note">${tip}<br>WRITE ONLY THE METHOD(S): NO class, NO main().</div>`;
+    if (p.source) h += `<div class="p-note">SOURCE: ${esc(p.source)}  ·  TRACK ${esc(p.track)}: ${esc(p.trackName.toUpperCase())}</div>`;
+    return h;
   },
 
   // ---- Tracks and locks (same rules as ProblemBank.java) ----

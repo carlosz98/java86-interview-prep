@@ -134,12 +134,41 @@ body {
 /* Stand */
 .neck, .base { display: none; }
 
-/* ---- Desk view (setting) ---- */
+/* ---- View 1: MONITOR (the whole computer on the desk) ---- */
 body.desk .case { width: min(98.5vw, 129vh); height: auto; aspect-ratio: 1.36; border-radius: 26px 26px 18px 18px; }
 body.desk .recess { top: 3.4%; left: 3.6%; right: 3.6%; bottom: 12%; padding: 2% 2.4%; }
 body.desk .chin { left: 3.6%; right: 3.6%; height: 12%; }
 body.desk .neck, body.desk .base { display: block; }
-body.desk .glass { font-size: clamp(11px, 1.45cqw, 20px); }
+body.desk .glass { font-size: clamp(10px, 1.22cqw, 19px); }
+
+/* ---- View 2: ZOOM (zoomed into the screen: the CRT fills the window) ---- */
+body.zoom .computer { padding: 0; }
+body.zoom .case { width: 100vw; height: 100vh; border-radius: 0; background: #000; box-shadow: none; }
+body.zoom .recess { inset: 0; border-radius: 0; padding: 0; background: #000; box-shadow: none; }
+body.zoom .glass { border-radius: 28px / 20px; }
+body.zoom .chin { display: none; }
+
+/* View switch button, top-right corner of the window */
+.view-btn {
+  position: fixed;
+  top: 10px;
+  right: 14px;
+  z-index: 100;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #4d473a;
+  padding: 5px 10px;
+  border: 1px solid #9c917a;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #e6dfca, #c4b99c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 2px 6px rgba(0, 0, 0, .4);
+  cursor: pointer;
+  opacity: .55;
+  transition: opacity .2s;
+}
+.view-btn:hover { opacity: 1; }
 
 .neck {
   width: 18%;
@@ -256,7 +285,8 @@ body.desk .glass { font-size: clamp(11px, 1.45cqw, 20px); }
 /* Workspace */
 #screen-work { display: none; flex-direction: column; gap: .75em; }
 #screen-work.active { display: flex; }
-.header { white-space: pre; overflow: hidden; font-size: .92em; padding-bottom: .1em; }
+.header { display: flex; justify-content: space-between; gap: 2em; white-space: pre; overflow: hidden; font-size: .92em; padding: 0 .2em .1em; }
+.h-left, .h-right { overflow: hidden; text-overflow: ellipsis; }
 .work-grid { display: grid; grid-template-columns: 46% 1fr; gap: 1em; flex: 1; min-height: 0; }
 .right-col { display: flex; flex-direction: column; gap: .6em; min-height: 0; }
 .editor-frame { flex: 1; }
@@ -278,7 +308,20 @@ body.desk .glass { font-size: clamp(11px, 1.45cqw, 20px); }
 .frame { border: 1px solid var(--faint); margin: 0; padding: .55em .9em; min-height: 0; position: relative; display: flex; }
 .frame legend { color: var(--dim); font-size: .75em; padding: 0 .4em; }
 .problem, .console { margin: 0; font: inherit; white-space: pre-wrap; overflow-y: auto; width: 100%; padding-right: .4em; }
-.problem { font-size: .95em; line-height: 1.45; padding: .2em .4em 0 .1em; }
+.problem { font-size: .95em; line-height: 1.45; padding: .2em .6em 0 .2em; white-space: normal; }
+/* Problem panel hierarchy: bright = essentials, dim = extra info */
+.p-title { font-size: 1.35em; letter-spacing: 1px; margin: .1em 0 .15em; }
+.p-solved { font-size: .7em; color: var(--dim); }
+.p-meta { color: var(--dim); font-size: .85em; margin-bottom: 1em; }
+.p-body { white-space: pre-wrap; margin-bottom: 1.1em; }
+.p-h { color: var(--dim); font-size: .8em; letter-spacing: 2px; margin: .9em 0 .35em; }
+.p-code {
+  white-space: pre-wrap;
+  border-left: 2px solid var(--faint);
+  padding: .3em 0 .3em .8em;
+  margin-bottom: .4em;
+}
+.p-note { color: var(--dim); font-size: .8em; margin-top: 1.2em; }
 .console-frame { flex: 0 0 auto; flex-direction: column; }
 .console-toggle { cursor: pointer; user-select: none; }
 .console-toggle:hover { color: var(--fg); }
@@ -329,7 +372,8 @@ body.desk .glass { font-size: clamp(11px, 1.45cqw, 20px); }
   text-shadow: var(--glow);
 }
 #prompt::placeholder { color: var(--faint); text-shadow: none; }
-.status { position: static; font-size: .72em; white-space: nowrap; overflow: hidden; opacity: .85; }
+.status { position: static; font-size: .78em; white-space: nowrap; overflow: hidden; color: var(--dim); }
+.status b { color: var(--fg); font-weight: normal; }
 
 /* Retro scrollbars */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -362,7 +406,7 @@ body.desk .glass { font-size: clamp(11px, 1.45cqw, 20px); }
 
 .curly .bubble {
   display: none;
-  max-width: 34em;
+  max-width: min(26em, 52cqw);
   min-width: 16em;
   max-height: 14em;
   overflow-y: auto;
