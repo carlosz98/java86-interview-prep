@@ -28,9 +28,9 @@ Notes for the web version:
 - Your progress, settings and code are saved in your browser (localStorage).
 - It's built for desktop browsers with a keyboard. F5 is rebound to RUN; Ctrl+Enter also works.
 
-The web version lives in the [`docs/`](docs) folder (plain HTML/CSS/JS, no build step). When you add a problem `.txt` file, copy it into `docs/problems/` too and add its name to `docs/problems/index.json`.
+The web version is `index.html`, `css/` and `js/` at the top of the repo (plain HTML/CSS/JS, no build step). It reads the **same** `problems/` folder as the desktop app. When you add a problem `.txt` file, also add its file name to `problems/index.json` so the website loads it.
 
-Built with CheerpJ: free for personal and non-commercial open-source projects under its Community licence. `docs/tools.jar` is the OpenJDK 8 compiler (GPLv2 with Classpath Exception), taken from CheerpJ's open-source JavaFiddle demo.
+Built with CheerpJ: free for personal and non-commercial open-source projects under its Community licence. `tools.jar` is the OpenJDK 8 compiler (GPLv2 with Classpath Exception), taken from CheerpJ's open-source JavaFiddle demo.
 
 ## Requirements (desktop app)
 
