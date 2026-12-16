@@ -13,7 +13,9 @@
   <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
 </head>
 <body>
-  <div class="monitor" id="monitor">
+  <div class="computer">
+  <div class="case" id="monitor">
+    <div class="recess">
     <div class="glass" id="glass">
 
       <!-- POWER: browsers only allow sound after a click or key press -->
@@ -77,7 +79,20 @@
       </section>
 
     </div>
-    <div class="bezel-label"><span id="badge">JAVA-86</span><span class="credit">Built with <a href="https://cheerpj.com" target="_blank" rel="noopener">CheerpJ</a></span><span class="led" id="led"></span></div>
+    </div>
+    <!-- Bottom of the monitor case: badge, vents, credit, power button + LED -->
+    <div class="chin">
+      <div class="badge" id="badge"><span class="badge-logo">{•}</span> JAVA-86</div>
+      <div class="vents"></div>
+      <div class="credit">Built with <a href="https://cheerpj.com" target="_blank" rel="noopener">CheerpJ</a></div>
+      <div class="power">
+        <span class="led" id="led"></span>
+        <button class="power-btn" id="power-btn" title="Power" aria-label="Power on"></button>
+      </div>
+    </div>
+  </div>
+  <div class="neck"></div>
+  <div class="base"></div>
   </div>
 
   <!-- CheerpJ prints Java's System.out here; the runner reads it -->

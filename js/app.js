@@ -39,6 +39,7 @@ document.addEventListener('keydown', e => {
 });
 
 document.getElementById('screen-power').addEventListener('click', powerOn);
+document.getElementById('power-btn').addEventListener('click', powerOn);
 document.getElementById('screen-boot').addEventListener('click', () => Boot.skip());
 
 let powered = false;
