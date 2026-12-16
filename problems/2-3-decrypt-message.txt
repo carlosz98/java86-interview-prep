@@ -1,0 +1,68 @@
+ID: 2.3
+TRACK: 2
+TRACKNAME: Strings and Loops
+TITLE: Decrypt the Message
+DIFFICULTY: MEDIUM
+TAGS: STRING, STRINGBUILDER
+SOURCE: HackerRank Java (Basic) sample test
+LEETCODE: #151 Reverse Words, #443 String Compression
+DESCRIPTION:
+The message was encrypted in two steps:
+1) the word order was reversed
+2) repeated letters became <character, frequency>,
+   so "hello" became "hel2o" and twelve z's became "z12".
+Decrypt it back to the original sentence.
+END
+EXAMPLE: decrypt("world hel2o") -> "hello world"
+EXAMPLE: decrypt("b3 a2c") -> "aac bbb"
+SIGNATURE: public static String decrypt(String text)
+STARTER:
+// Helper: expands one word, e.g. "hel2o" -> "hello"
+public static String expandWord(String word) {
+    StringBuilder result = new StringBuilder();
+    int i = 0;
+    while (i < word.length()) {
+
+        // The character to repeat
+        char ch = word.charAt(i);
+        i++;
+
+        // Read ALL digits after it (frequency can be 12, not just 2)
+        int frequency = 0;
+        while (i < word.length() && Character.isDigit(word.charAt(i))) {
+            frequency = frequency * 10 + (word.charAt(i) - ___);
+            i++;
+        }
+
+        // No number means it appears once
+        if (frequency == 0) {
+            frequency = ___;
+        }
+
+        for (int j = 0; j < frequency; j++) {
+            result.append(ch);
+        }
+    }
+    return result.toString();
+}
+
+public static String decrypt(String text) {
+    String[] words = text.split(" ");
+    StringBuilder result = new StringBuilder();
+
+    // Loop BACKWARDS to undo the reversed word order
+    for (int i = words.length - 1; i >= ___; i--) {
+        result.append(expandWord(words[i]));
+        if (i > 0) {
+            result.append(" ");
+        }
+    }
+    return result.toString();
+}
+END
+HINT: '7' - '0' gives the number 7.
+HINT: Reading "12": 0 * 10 + 1 = 1, then 1 * 10 + 2 = 12.
+TEST: decrypt("world hel2o") => "hello world"
+TEST: decrypt("b3 a2c") => "aac bbb"
+TEST: decrypt("z12") => "zzzzzzzzzzzz"
+TEST: decrypt("java") => "java"

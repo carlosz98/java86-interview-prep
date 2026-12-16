@@ -1,0 +1,2 @@
+Optional: download the free VT323 font from Google Fonts and copy
+VT323-Regular.ttf into this folder for the authentic retro look.
