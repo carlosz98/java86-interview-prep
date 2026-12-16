@@ -46,13 +46,13 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-bottom: 1vh;
+  padding-bottom: .3vh;
 }
 
 /* Beige plastic case. Width fits the window; aspect-ratio keeps the shape */
 .case {
   position: relative;
-  width: min(94vw, 120vh);
+  width: min(98.5vw, 129vh);
   aspect-ratio: 1.36;
   border-radius: 26px 26px 18px 18px;
   background: linear-gradient(180deg, #e6dfca 0%, #d8cfb6 55%, #c4b99c 100%);
@@ -67,10 +67,10 @@ body {
 /* The dark recessed frame around the tube */
 .recess {
   position: absolute;
-  top: 4.2%;
-  left: 4.6%;
-  right: 4.6%;
-  bottom: 13.5%;
+  top: 3.4%;
+  left: 3.6%;
+  right: 3.6%;
+  bottom: 12%;
   border-radius: 22px;
   background: linear-gradient(180deg, #2a2926, #1b1a18);
   box-shadow:
@@ -78,16 +78,16 @@ body {
     inset 0 -2px 4px rgba(255, 255, 255, .06),
     0 1px 0 rgba(255, 255, 255, .5),
     0 -1px 0 rgba(0, 0, 0, .25);
-  padding: 2.6% 3%;
+  padding: 2% 2.4%;
 }
 
 /* Bottom strip of the case */
 .chin {
   position: absolute;
-  left: 4.6%;
-  right: 4.6%;
+  left: 3.6%;
+  right: 3.6%;
   bottom: 0;
-  height: 13.5%;
+  height: 12%;
   display: flex;
   align-items: center;
   gap: 3%;
@@ -133,13 +133,13 @@ body {
 /* Stand */
 .neck {
   width: 18%;
-  height: 2.2vh;
+  height: 1.3vh;
   background: linear-gradient(180deg, #a99f86, #c9bfa5);
   box-shadow: inset 0 3px 5px rgba(0, 0, 0, .3);
 }
 .base {
   width: 36%;
-  height: 2vh;
+  height: 1.4vh;
   border-radius: 8px 8px 4px 4px;
   background: linear-gradient(180deg, #e2dac4, #c2b79a);
   box-shadow: 0 8px 16px rgba(0, 0, 0, .55), inset 0 2px 0 rgba(255, 255, 255, .5);
@@ -156,7 +156,7 @@ body {
   /* text scales with the screen itself */
   container-type: size;
   font-size: clamp(10px, 1.5cqw, 20px);
-  line-height: 1.25;
+  line-height: 1.35;
   text-shadow: var(--glow);
   animation: flicker .12s infinite;
 }
@@ -192,7 +192,7 @@ body {
 .screen {
   position: absolute;
   inset: 0;
-  padding: 3.2% 4.5%;
+  padding: 3.6% 5%;
   display: none;
 }
 .screen.active { display: block; }
@@ -244,13 +244,14 @@ body {
 .victory .items { display: inline-block; text-align: left; margin-top: 1em; min-width: 60%; }
 
 /* Workspace */
-#screen-work { display: none; flex-direction: column; gap: .4em; }
+#screen-work { display: none; flex-direction: column; gap: .75em; }
 #screen-work.active { display: flex; }
-.header { white-space: pre; overflow: hidden; }
-.work-grid { display: grid; grid-template-columns: 38% 1fr; gap: .6em; flex: 1.7; min-height: 0; }
-.frame { border: 1px solid var(--faint); margin: 0; padding: .3em .6em; min-height: 0; position: relative; display: flex; }
+.header { white-space: pre; overflow: hidden; font-size: .92em; padding-bottom: .1em; }
+.work-grid { display: grid; grid-template-columns: 36% 1fr; gap: 1em; flex: 1.8; min-height: 0; }
+.frame { border: 1px solid var(--faint); margin: 0; padding: .55em .9em; min-height: 0; position: relative; display: flex; }
 .frame legend { color: var(--dim); font-size: .75em; padding: 0 .4em; }
-.problem, .console { margin: 0; font: inherit; white-space: pre-wrap; overflow-y: auto; width: 100%; }
+.problem, .console { margin: 0; font: inherit; white-space: pre-wrap; overflow-y: auto; width: 100%; padding-right: .4em; }
+.problem { font-size: .92em; line-height: 1.4; }
 .console-frame { flex: 1; }
 #editor {
   width: 100%;
@@ -265,9 +266,11 @@ body {
   white-space: pre;
   overflow: auto;
   tab-size: 4;
+  line-height: 1.45;
+  padding: .2em .2em 0;
 }
 #editor::selection, input::selection { background: var(--faint); }
-.prompt-row { display: flex; gap: .5em; align-items: center; }
+.prompt-row { display: flex; gap: .6em; align-items: center; padding: .15em .2em; }
 #prompt {
   flex: 1;
   background: transparent;
@@ -279,7 +282,7 @@ body {
   text-shadow: var(--glow);
 }
 #prompt::placeholder { color: var(--faint); text-shadow: none; }
-.status { position: static; font-size: .75em; white-space: nowrap; overflow: hidden; }
+.status { position: static; font-size: .72em; white-space: nowrap; overflow: hidden; opacity: .85; }
 
 /* Retro scrollbars */
 ::-webkit-scrollbar { width: 8px; height: 8px; }

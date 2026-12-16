@@ -178,6 +178,8 @@ const Work = {
     this.el('problem-text').scrollTop = 0;
     const editor = this.el('editor');
     editor.value = CodeStore.get(this.codeKey()) ?? (this.mode === 'LEARN' ? Problems.learnStarter(p) : Problems.interviewStarter(p));
+    // Put the cursor at the top so the editor shows the start of the code
+    editor.setSelectionRange(0, 0);
     editor.scrollTop = 0;
 
     this.out(`LOADED ${p.id}  ${p.title.toUpperCase()}  [${p.difficulty}]  MODE ${this.mode}`);
@@ -189,7 +191,8 @@ const Work = {
       if (editor.value.includes('___')) this.out('  FILL IN EVERY ___ IN THE EDITOR, THEN PRESS F5 (OR CTRL+ENTER) TO RUN.');
     }
     this.updateHeader();
-    editor.focus();
+    editor.focus({ preventScroll: true });
+    editor.scrollTop = 0;
   },
 
   resetCode() {
