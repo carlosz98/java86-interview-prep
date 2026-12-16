@@ -38,6 +38,9 @@ const Work = {
         this.execute(cmd);
       }
     });
+    // Pop-up console: click the bar or the preview line to show/hide it
+    this.el('console-toggle').addEventListener('click', () => this.toggleConsole());
+    this.el('console-preview').addEventListener('click', () => this.toggleConsole(true));
     this.el('curly').addEventListener('click', () => {
       if (Curly.bubble.classList.contains('show')) { Curly.hide(); return; }
       prompt.value = 'ASK ';
@@ -46,6 +49,19 @@ const Work = {
         ? 'Ask me anything about Java\nor this problem!'
         : 'Type HINT, or WHY after a run.\nAdd a free Gemini key in\nSETTINGS and I can answer anything!', 6000);
     });
+  },
+
+  // ---------------- Pop-up console ----------------
+  // open = true shows it, false hides it, nothing flips it
+  toggleConsole(open) {
+    const frame = this.el('console-frame');
+    const show = open === undefined ? frame.classList.contains('collapsed') : open;
+    frame.classList.toggle('collapsed', !show);
+    this.el('console-arrow').innerHTML = show ? '&#9660;' : '&#9650;';
+    if (show) {
+      const con = this.el('console-out');
+      setTimeout(() => { con.scrollTop = con.scrollHeight; }, 260);
+    }
   },
 
   // ---------------- Called by other screens ----------------
@@ -93,6 +109,7 @@ const Work = {
       case 'EXPLAIN': return this.explain(arg);
       case 'SOLUTION': return this.solution();
       case 'TIMER': return this.timerCommand(arg);
+      case 'CONSOLE': return this.toggleConsole();
       case 'CLS': case 'CLEAR': this.pending = ''; this.el('console-out').textContent = ''; return;
       default:
         if (line.endsWith('?')) return this.ask(line);
@@ -101,6 +118,7 @@ const Work = {
   },
 
   help() {
+    this.toggleConsole(true);
     [
       'COMMANDS',
       '  MENU              BACK TO THE MAIN MENU              (F10)',
@@ -118,6 +136,7 @@ const Work = {
       '  EXPLAIN <TOPIC>   AI: EXPLAIN A CONCEPT',
       '  SOLUTION          AI: GUIDED WALKTHROUGH (AFTER 2 RUNS)',
       '  TIMER 25 / OFF    SET OR STOP THE COUNTDOWN',
+      '  CONSOLE           SHOW/HIDE THE CONSOLE              (CTRL+`)',
       '  CLS               CLEAR THE CONSOLE',
       'TIP: ANY LINE ENDING IN ? IS SENT TO CURLY.',
       '',
@@ -125,6 +144,7 @@ const Work = {
   },
 
   list() {
+    this.toggleConsole(true);
     let last = null;
     Problems.list.forEach((p, i) => {
       if (p.track !== last) { this.out(`TRACK ${p.track}  ${p.trackName.toUpperCase()}`); last = p.track; }
@@ -246,6 +266,7 @@ const Work = {
 
   showResult(p, r) {
     this.lastRun[p.id] = Runner.summary(r);
+    this.toggleConsole(true);
 
     if (r.precheckFailed) {
       Sound.beep(220, 180, 0.05);
@@ -453,6 +474,7 @@ const Work = {
   // Console text types out a few characters at a time, like a terminal
   out(line) {
     this.pending += line + '\n';
+    if (line.trim()) this.el('console-preview').textContent = line.trim();
     if (this.typer) return;
     const con = this.el('console-out');
     this.typer = setInterval(() => {
@@ -471,6 +493,7 @@ const Work = {
     if (e.key === 'F6') { e.preventDefault(); this.execute('MODE ' + (this.mode === 'LEARN' ? 'INTERVIEW' : 'LEARN')); return; }
     if (e.key === 'F4') { e.preventDefault(); this.el('prompt').value = 'ASK '; this.el('prompt').focus(); return; }
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); this.execute('RUN'); return; }
+    if (e.key === '`' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); this.toggleConsole(); return; }
     if (e.key === 'Escape') { e.preventDefault(); this.el('prompt').focus(); }
   },
 };

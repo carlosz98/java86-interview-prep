@@ -67,15 +67,19 @@
             </div>
           </fieldset>
         </div>
-        <fieldset class="frame console-frame">
-          <legend>CONSOLE / AI</legend>
+        <!-- Pop-up console: click the bar (or Ctrl+`) to show/hide -->
+        <fieldset class="frame console-frame collapsed" id="console-frame">
+          <legend class="console-toggle" id="console-toggle" title="Click or press Ctrl+` to show/hide">
+            <span id="console-arrow">&#9650;</span> CONSOLE / AI
+          </legend>
+          <div class="console-preview" id="console-preview">CLICK TO OPEN THE CONSOLE</div>
           <pre class="console" id="console-out"></pre>
         </fieldset>
         <div class="prompt-row">
           <span>&gt;</span>
           <input id="prompt" spellcheck="false" autocomplete="off" placeholder="TYPE HELP, OR ASK CURLY A QUESTION ENDING IN ?">
         </div>
-        <div class="footer status" id="work-status">F1 HELP  F2 HINT  F3 REVIEW  F4 ASK  F5/CTRL+ENTER RUN  F6 MODE  F7 PREV  F8 NEXT  F9 LIST  F10 MENU  ESC PROMPT</div>
+        <div class="footer status" id="work-status">F1 HELP  F2 HINT  F3 REVIEW  F4 ASK  F5/CTRL+ENTER RUN  F6 MODE  F7 PREV  F8 NEXT  F9 LIST  F10 MENU  CTRL+` CONSOLE  ESC PROMPT</div>
       </section>
 
     </div>

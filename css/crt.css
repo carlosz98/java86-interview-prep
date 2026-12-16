@@ -247,12 +247,31 @@ body {
 #screen-work { display: none; flex-direction: column; gap: .75em; }
 #screen-work.active { display: flex; }
 .header { white-space: pre; overflow: hidden; font-size: .92em; padding-bottom: .1em; }
-.work-grid { display: grid; grid-template-columns: 36% 1fr; gap: 1em; flex: 1.8; min-height: 0; }
+.work-grid { display: grid; grid-template-columns: 36% 1fr; gap: 1em; flex: 1; min-height: 0; }
 .frame { border: 1px solid var(--faint); margin: 0; padding: .55em .9em; min-height: 0; position: relative; display: flex; }
 .frame legend { color: var(--dim); font-size: .75em; padding: 0 .4em; }
 .problem, .console { margin: 0; font: inherit; white-space: pre-wrap; overflow-y: auto; width: 100%; padding-right: .4em; }
 .problem { font-size: .92em; line-height: 1.4; }
-.console-frame { flex: 1; }
+.console-frame { flex: 0 0 auto; flex-direction: column; }
+.console-toggle { cursor: pointer; user-select: none; }
+.console-toggle:hover { color: var(--fg); }
+#console-out {
+  height: 26cqh;
+  transition: height .25s ease, opacity .25s ease;
+}
+.console-preview {
+  display: none;
+  cursor: pointer;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: .9em;
+}
+/* Hidden state: only the bar and a one-line preview */
+.console-frame.collapsed { padding-top: .25em; padding-bottom: .3em; }
+.console-frame.collapsed #console-out { height: 0; opacity: 0; overflow: hidden; }
+.console-frame.collapsed .console-preview { display: block; }
 #editor {
   width: 100%;
   background: transparent;
