@@ -13,6 +13,7 @@ text.substring(1) is everything after it.
 END
 EXAMPLE: reverse("Vibe") -> "ebiV"
 EXAMPLE: reverse("") -> ""
+BIGO: O(n^2) | O(n^2) | n calls, and each substring() copies up to n characters.
 SIGNATURE: public static String reverse(String text)
 STARTER:
 public static String reverse(String text) {

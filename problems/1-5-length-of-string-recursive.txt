@@ -12,6 +12,7 @@ WITHOUT using the length() method.
 END
 EXAMPLE: findLength("Spiderman") -> 9
 EXAMPLE: findLength("") -> 0
+BIGO: O(n^2) | O(n^2) | n calls, and each substring() copies the rest of the string.
 SIGNATURE: public static int findLength(String text)
 STARTER:
 public static int findLength(String text) {

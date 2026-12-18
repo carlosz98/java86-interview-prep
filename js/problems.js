@@ -14,7 +14,7 @@ const Problems = {
   parse(text, fileName) {
     const p = {
       id: '', track: '', trackName: '', title: '', difficulty: '', tags: '', source: '', leetcode: '',
-      description: '', signature: '', starter: '', examples: [], hints: [], tests: [],
+      description: '', signature: '', starter: '', examples: [], hints: [], tests: [], bigO: null,
     };
     const lines = text.replace(/\r/g, '').split('\n');
     for (let i = 0; i < lines.length; i++) {
@@ -44,6 +44,12 @@ const Problems = {
         case 'STARTER': p.starter = value; break;
         case 'EXAMPLE': p.examples.push(value); break;
         case 'HINT': p.hints.push(value); break;
+        // BIGO: time | space | why   (used by the Big-O follow-up question)
+        case 'BIGO': {
+          const [time, space, why] = value.split('|').map(x => x.trim());
+          p.bigO = { time, space, why: why || '' };
+          break;
+        }
         case 'TEST': {
           const arrow = value.lastIndexOf('=>');
           if (arrow > 0) p.tests.push([value.slice(0, arrow).trim(), value.slice(arrow + 2).trim()]);

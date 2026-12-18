@@ -12,6 +12,7 @@ natural numbers from 1 to n using recursion.
 END
 EXAMPLE: calculateSum(3) -> 6     (1 + 2 + 3)
 EXAMPLE: calculateSum(5) -> 15    (1 + 2 + 3 + 4 + 5)
+BIGO: O(n) | O(n) | One call per number, and all n calls wait on the call stack.
 SIGNATURE: public static int calculateSum(int n)
 STARTER:
 public static int calculateSum(int n) {

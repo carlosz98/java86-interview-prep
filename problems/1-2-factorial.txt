@@ -12,6 +12,7 @@ Remember that 0! = 1. Use long: int overflows after 12!.
 END
 EXAMPLE: factorial(5) -> 120
 EXAMPLE: factorial(0) -> 1
+BIGO: O(n) | O(n) | One call per number; the stack holds n calls.
 SIGNATURE: public static long factorial(int n)
 STARTER:
 public static long factorial(int n) {

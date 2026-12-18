@@ -83,11 +83,19 @@ const Work = {
     this.out('');
   },
 
-  openProblem(index, mode) {
+  // force = true opens it even if its track is locked (Daily Challenge, Mock Interview)
+  openProblem(index, mode, force) {
     this.start();
     this.saveCode();
     if (mode) this.mode = mode;
-    this.loadIndex(index, false);
+    this.loadIndex(index, false, force);
+  },
+
+  // Commands that would leave the current mock problem
+  blockedInMock(cmd) {
+    if (!Mock.active) return false;
+    this.out(`?${cmd} IS OFF DURING A MOCK INTERVIEW. NEXT SKIPS THIS PROBLEM, END FINISHES THE MOCK.`);
+    return true;
   },
 
   // ---------------- Commands ----------------
@@ -98,16 +106,27 @@ const Work = {
     const [cmdRaw, ...rest] = line.split(/\s+/);
     const cmd = cmdRaw.toUpperCase();
     const arg = rest.join(' ');
+    // A pending "type it again to confirm" only lasts for the very next command
+    if (Mock.confirm && Mock.confirm !== cmd) Mock.confirm = '';
     switch (cmd) {
       case 'HELP': case '?': return this.help();
-      case 'MENU': return MenuView.open(MainMenu);
+      case 'MENU':
+        if (Mock.active) return this.out('?FINISH THE MOCK FIRST: TYPE END (OR NEXT TO SKIP A PROBLEM).');
+        return MenuView.open(MainMenu);
       case 'LIST': case 'DIR': return this.list();
-      case 'LOAD': return this.load(arg);
-      case 'NEXT': return this.move(1);
-      case 'PREV': return this.move(-1);
-      case 'MODE': return this.setMode(arg);
-      case 'LEARN': return this.setMode('LEARN');
-      case 'INTERVIEW': return this.setMode('INTERVIEW');
+      case 'LOAD': return this.blockedInMock(cmd) || this.load(arg);
+      case 'NEXT': return Mock.active ? Mock.skip() : this.move(1);
+      case 'PREV': return this.blockedInMock(cmd) || this.move(-1);
+      case 'MODE': case 'LEARN': case 'INTERVIEW':
+        if (this.blockedInMock('MODE')) return;
+        return this.setMode(cmd === 'MODE' ? arg : cmd);
+      case 'PLAN': return this.current >= 0 && Plan.submit(arg);
+      case 'PLANFOCUS': return Plan.focus();
+      case 'BIGO': return BigO.answer(arg);
+      case 'MOCKNEXT': return Mock.next();
+      case 'END': return Mock.active ? Mock.end() : this.out('NO MOCK INTERVIEW RUNNING. START ONE FROM THE MAIN MENU (OR TYPE MOCK).');
+      case 'MOCK': return Mock.active ? this.out('A MOCK IS ALREADY RUNNING.') : MenuView.open(MockMenu);
+      case 'DAILY': return this.blockedInMock(cmd) || Daily.open();
       case 'RUN': return this.run();
       case 'RESET': return this.resetCode();
       case 'HINT': return this.hint();
@@ -115,7 +134,7 @@ const Work = {
       case 'REVIEW': return this.review();
       case 'WHY': return this.why();
       case 'EXPLAIN': return this.explain(arg);
-      case 'SOLUTION': return this.solution();
+      case 'SOLUTION': return this.blockedInMock(cmd) || this.solution();
       case 'TIMER': return this.timerCommand(arg);
       case 'CONSOLE': return this.toggleConsole();
       case 'VIEW': case 'ZOOM': return toggleView();
@@ -145,6 +164,12 @@ const Work = {
       '  EXPLAIN <TOPIC>   AI: EXPLAIN A CONCEPT',
       '  SOLUTION          AI: GUIDED WALKTHROUGH (AFTER 2 RUNS)',
       '  TIMER 25 / OFF    SET OR STOP THE COUNTDOWN',
+      '  PLAN <APPROACH>   EXPLAIN YOUR PLAN (REQUIRED BEFORE THE FIRST RUN IN INTERVIEW MODE)',
+      '  PLAN SKIP         SKIP THE PLAN (MAX 2 STARS)',
+      '  DAILY             OPEN TODAY\'S DAILY CHALLENGE',
+      '  MOCK              MOCK INTERVIEW: 3 PROBLEMS, 45 MINUTES',
+      '  END               FINISH A MOCK INTERVIEW EARLY',
+      '  BIGO O(N)         ANSWER CURLY\'S BIG-O QUESTION',
       '  CONSOLE           SHOW/HIDE THE CONSOLE              (CTRL+`)',
       '  VIEW              MONITOR VIEW / ZOOMED-IN VIEW      (ALT+Z)',
       'EDITOR: { ( [ " CLOSE THEMSELVES. TAB AFTER sout fori fore ife whl EXPANDS A SNIPPET.',
@@ -188,10 +213,10 @@ const Work = {
     if (this.current >= 0) this.loadIndex(this.current, false);
   },
 
-  loadIndex(index, saveFirst) {
+  loadIndex(index, saveFirst, force) {
     if (!Problems.list.length) return;
     index = Math.max(0, Math.min(index, Problems.list.length - 1));
-    if (Problems.isLocked(index)) {
+    if (Problems.isLocked(index) && !force && !Mock.active) {
       Sound.beep(180, 160, 0.05);
       return this.out('?LOCKED: SOLVE ALL OF THE PREVIOUS TRACK FIRST (OR SETTINGS > TRACK LOCKS OFF).');
     }
@@ -199,11 +224,12 @@ const Work = {
     this.current = index;
     const p = this.problem();
     [this.runs, this.hintsUsed, this.aiHints, this.usedSolution].forEach(m => delete m[p.id]);
+    Plan.forget(p.id);
     this.problemStart = Date.now();
     Progress.setLast(p.id);
     Assistant.clearHistory();
     Curly.setMood('idle');
-    setTimeout(() => Curly.greet(p, this.mode), 400);
+    if (!Mock.active) setTimeout(() => Curly.greet(p, this.mode), 400);
 
     this.el('problem-text').innerHTML = Problems.describe(p, this.mode, Progress.isSolved(p.id));
     this.el('problem-text').scrollTop = 0;
@@ -215,9 +241,11 @@ const Work = {
     this.updateGutter();
 
     this.out(`LOADED ${p.id}  ${p.title.toUpperCase()}  [${p.difficulty}]  MODE ${this.mode}`);
-    if (this.mode === 'INTERVIEW') {
+    if (Mock.active) {
+      this.out('  MOCK: EXPLAIN YOUR PLAN FIRST (PLAN ...), THEN CODE AND RUN. THE 45-MINUTE CLOCK KEEPS GOING.');
+    } else if (this.mode === 'INTERVIEW') {
       this.startTimer(this.INTERVIEW_MINUTES);
-      this.out(`  INTERVIEW: ${this.INTERVIEW_MINUTES} MINUTES. HINTS UNLOCK AFTER YOUR FIRST RUN.`);
+      this.out(`  INTERVIEW: ${this.INTERVIEW_MINUTES} MINUTES. EXPLAIN YOUR PLAN (PLAN ...) BEFORE YOUR FIRST RUN.`);
     } else {
       this.stopTimer();
       if (editor.value.includes('___')) this.out('  FILL IN EVERY ___ IN THE EDITOR, THEN PRESS F5 (OR CTRL+ENTER) TO RUN.');
@@ -241,6 +269,9 @@ const Work = {
     const p = this.problem();
     const code = this.el('editor').value;
     this.saveCode();
+    // INTERVIEW mode: say your plan before the first run, like a real interview
+    if (Plan.needed(p) && !code.includes('___')) return Plan.request();
+    if (BigO.question) return this.out('ANSWER THE BIG-O QUESTION FIRST (CLICK AN ANSWER ON CURLY, OR TYPE BIGO O(N)).');
     this.running = true;
 
     // The very first run is slow: explain why, so nobody thinks it froze
@@ -316,7 +347,8 @@ const Work = {
 
     if (Runner.allPassed(r)) {
       const hints = (this.hintsUsed[p.id] || 0) + (this.aiHints[p.id] || 0);
-      const stars = this.usedSolution[p.id] ? 1 : (hints > 0 || count > 2 ? 2 : 3);
+      let stars = this.usedSolution[p.id] ? 1 : (hints > 0 || count > 2 ? 2 : 3);
+      if (Plan.skipped[p.id]) stars = Math.min(stars, 2);
       const seconds = Math.floor((Date.now() - this.problemStart) / 1000);
       const before = Progress.get(p.id);
       const newBest = !!before && before.stars > 0 && (stars > before.stars || (before.bestSeconds >= 0 && seconds < before.bestSeconds));
@@ -325,10 +357,19 @@ const Work = {
       this.out('');
       this.stopTimer();
       this.el('problem-text').innerHTML = Problems.describe(p, this.mode, true);
+      const streak = Daily.onSolved(p);
+      if (streak) this.out(`  DAILY CHALLENGE DONE!  STREAK: ${streak} DAY${streak === 1 ? '' : 'S'}`);
+      this.updateHeader();
+      // In a mock, stay here for the Big-O question instead of the victory screen
+      if (Mock.active) {
+        Sound.melody([523, 659, 784], 80);
+        Curly.setMood('happy', 2000);
+        Mock.onSolved(p, seconds);
+        return;
+      }
       Curly.setMood('happy', 4000);
       Curly.hide();
-      this.updateHeader();
-      Victory.show({ p, stars, seconds, runs: count, hints, newBest });
+      Victory.show({ p, stars, seconds, runs: count, hints, newBest, streak });
       return;
     }
     Sound.beep(220, 180, 0.05);
@@ -446,6 +487,8 @@ const Work = {
     const p = this.problem();
     let s = `PROBLEM ${p.id}: ${p.title} (${p.difficulty})\nDESCRIPTION:\n${p.description.trim()}\nREQUIRED SIGNATURE: ${p.signature}\nTESTS:\n`;
     p.tests.forEach(([c, e]) => { s += `  ${c} => ${e}\n`; });
+    if (Plan.plans[p.id]) s += `MY PLAN (said before coding): ${Plan.plans[p.id]}\n`;
+    if (Mock.active) s += 'THIS IS A MOCK INTERVIEW: act as a friendly interviewer. Do not give full solutions.\n';
     s += `MODE: ${this.mode}\nRUNS SO FAR: ${this.runs[p.id] || 0}\nBUILT-IN HINTS USED: ${this.hintsUsed[p.id] || 0}/${p.hints.length}\n`;
     s += 'CURRENT CODE IN EDITOR (line numbers added):\n';
     this.el('editor').value.split('\n').forEach((l, i) => { s += `${String(i + 1).padStart(3)}| ${l}\n`; });
@@ -485,6 +528,7 @@ const Work = {
       clearInterval(this.countdown);
       Sound.beep(440, 400, 0.06);
       this.out("*** TIME'S UP ***  IN A REAL INTERVIEW, KEEP TALKING THROUGH YOUR APPROACH.");
+      if (Mock.active) setTimeout(() => Mock.finish('TIME'), 1500);
     }
   },
 
@@ -494,9 +538,11 @@ const Work = {
     const solved = Problems.list.filter(x => Progress.isSolved(x.id)).length;
     const timer = this.secondsLeft >= 0 ? `<span class="${this.secondsLeft < 300 ? 'err' : ''}">${clock(this.secondsLeft)}</span>  |  ` : '';
     const curly = Assistant.isOnline() ? 'CURLY: ' + Assistant.label() : 'CURLY: OFFLINE TIPS';
+    const mode = Mock.active ? `MOCK ${Mock.active.at + 1}/${Mock.active.problems.length}` : this.mode;
+    const streak = Daily.streak() ? `  |  STREAK ${Daily.streak()}` : '';
     this.el('work-header').innerHTML =
       `<span class="h-left">JAVA-86  <span class="dim">/</span>  ${p ? esc(p.id + '  ' + p.title.toUpperCase()) : 'NO PROBLEM'}</span>` +
-      `<span class="h-right dim">${timer}${this.mode}  |  ${solved}/${Problems.list.length} SOLVED  |  ${curly}</span>`;
+      `<span class="h-right dim">${timer}${mode}  |  ${solved}/${Problems.list.length} SOLVED${streak}  |  ${curly}</span>`;
   },
 
   saveCode() {

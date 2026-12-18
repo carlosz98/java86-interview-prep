@@ -1,0 +1,70 @@
+ID: 4.7
+TRACK: 4
+TRACKNAME: Intuit Set
+TITLE: Course Schedule II
+DIFFICULTY: MEDIUM
+TAGS: GRAPH, TOPOLOGICAL SORT, QUEUE
+SOURCE: LeetCode (Intuit tag)
+LEETCODE: #210 Course Schedule II
+DESCRIPTION:
+There are n courses, numbered 0 to n - 1. Each pair
+{a, b} in prerequisites means you must take b before a.
+Return an order to take all courses. If it's impossible
+(there's a cycle), return an empty array.
+These tests have exactly one valid order, so the answer
+is always the same. Use Kahn's algorithm: start with the
+courses that have no prerequisites.
+END
+EXAMPLE: findOrder(2, [[1, 0]]) -> [0, 1]
+EXAMPLE: findOrder(2, [[1, 0], [0, 1]]) -> []   (cycle)
+BIGO: O(V + E) | O(V + E) | Each course (V) and each prerequisite pair (E) is handled once.
+SIGNATURE: public static int[] findOrder(int n, int[][] prerequisites)
+STARTER:
+public static int[] findOrder(int n, int[][] prerequisites) {
+
+    // For each course: which courses depend on it, and how many prerequisites it has
+    List<List<Integer>> unlocks = new ArrayList<>();
+    for (int i = 0; i < n; i++) {
+        unlocks.add(new ArrayList<>());
+    }
+    int[] needs = new int[n];
+    for (int[] pair : prerequisites) {
+        unlocks.get(pair[1]).add(pair[0]);
+        needs[pair[0]]++;
+    }
+
+    // Start with every course that has no prerequisites
+    Queue<Integer> ready = new LinkedList<>();
+    for (int i = 0; i < n; i++) {
+        if (needs[i] == ___) {
+            ready.add(i);
+        }
+    }
+
+    int[] order = new int[n];
+    int taken = 0;
+    while (!ready.isEmpty()) {
+        int course = ready.poll();
+        order[taken++] = course;
+
+        // Taking this course removes one prerequisite from each course it unlocks
+        for (int next : unlocks.get(course)) {
+            needs[next]--;
+            if (needs[next] == 0) {
+                ready.add(___);
+            }
+        }
+    }
+
+    // If we couldn't take every course, there was a cycle
+    return taken == n ? order : new int[___];
+}
+END
+HINT: Count each course's prerequisites. Courses with 0 can be taken right away.
+HINT: When you take a course, the courses that depended on it need one fewer prerequisite.
+HINT: If the queue empties before you've taken all n courses, there's a cycle.
+TEST: findOrder(2, new int[][]{{1, 0}}) => new int[]{0, 1}
+TEST: findOrder(1, new int[][]{}) => new int[]{0}
+TEST: findOrder(4, new int[][]{{1, 0}, {2, 1}, {3, 2}}) => new int[]{0, 1, 2, 3}
+TEST: findOrder(2, new int[][]{{1, 0}, {0, 1}}) => new int[]{}
+TEST: findOrder(3, new int[][]{{0, 2}, {1, 0}}) => new int[]{2, 0, 1}

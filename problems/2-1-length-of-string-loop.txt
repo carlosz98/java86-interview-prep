@@ -12,6 +12,7 @@ WITHOUT using the length() method.
 END
 EXAMPLE: lengthOfString("Jump") -> 4
 EXAMPLE: lengthOfString("") -> 0
+BIGO: O(n) | O(n) | One loop step per character; toCharArray() makes an n-char copy.
 SIGNATURE: public static int lengthOfString(String text)
 STARTER:
 public static int lengthOfString(String text) {

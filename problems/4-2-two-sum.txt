@@ -1,0 +1,49 @@
+ID: 4.2
+TRACK: 4
+TRACKNAME: Intuit Set
+TITLE: Two Sum
+DIFFICULTY: EASY
+TAGS: ARRAY, HASHMAP
+SOURCE: LeetCode (Intuit tag)
+LEETCODE: #1 Two Sum
+DESCRIPTION:
+Given an array of integers nums and a target, return the
+indexes of the two numbers that add up to the target.
+Each input has exactly one answer, and you can't use the
+same element twice. Return the smaller index first.
+Aim for one pass with a HashMap (O(n)), not two loops (O(n^2)).
+END
+EXAMPLE: twoSum([2, 7, 11, 15], 9) -> [0, 1]    (2 + 7 = 9)
+EXAMPLE: twoSum([3, 2, 4], 6) -> [1, 2]
+BIGO: O(n) | O(n) | One pass, with O(1) HashMap lookups; the map can hold n numbers.
+SIGNATURE: public static int[] twoSum(int[] nums, int target)
+STARTER:
+public static int[] twoSum(int[] nums, int target) {
+
+    // number -> its index, for numbers we've already seen
+    Map<Integer, Integer> seen = new HashMap<>();
+
+    for (int i = 0; i < nums.length; i++) {
+
+        // The number that would complete the pair
+        int need = target - ___;
+
+        // Seen it before? Then we found the pair
+        if (seen.containsKey(need)) {
+            return new int[] { seen.get(___), i };
+        }
+
+        // Remember this number for later
+        seen.put(nums[i], ___);
+    }
+
+    // Never happens: every input has an answer
+    return new int[0];
+}
+END
+HINT: For each number x, the other number you need is target - x.
+HINT: A HashMap answers "have I seen this number, and where?" in O(1).
+TEST: twoSum(new int[]{2, 7, 11, 15}, 9) => new int[]{0, 1}
+TEST: twoSum(new int[]{3, 2, 4}, 6) => new int[]{1, 2}
+TEST: twoSum(new int[]{3, 3}, 6) => new int[]{0, 1}
+TEST: twoSum(new int[]{-1, -2, -3, -4, -5}, -8) => new int[]{2, 4}

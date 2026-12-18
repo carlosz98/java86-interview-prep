@@ -12,6 +12,7 @@ same type, in the correct order.
 END
 EXAMPLE: isBalanced("{[()]}") -> true
 EXAMPLE: isBalanced("{[(])}") -> false
+BIGO: O(n) | O(n) | One pass over the string; the stack can hold every bracket.
 SIGNATURE: public static boolean isBalanced(String s)
 STARTER:
 public static boolean isBalanced(String s) {

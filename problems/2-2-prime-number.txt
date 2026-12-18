@@ -13,6 +13,7 @@ Bonus: only check divisors up to the square root of n.
 END
 EXAMPLE: isPrime(7) -> true
 EXAMPLE: isPrime(9) -> false     (9 % 3 == 0)
+BIGO: O(sqrt n) | O(1) | The loop stops once i * i passes n, so about sqrt(n) steps.
 SIGNATURE: public static boolean isPrime(int n)
 STARTER:
 public static boolean isPrime(int n) {

@@ -73,7 +73,12 @@ const MainMenu = {
     let h = `\n<div class="title">JAVA-86</div>`;
     h += `<div class="dim">INTERVIEW TERMINAL v2.0 WEB     ${solved}/${Problems.list.length} SOLVED     ${stars}/${Problems.list.length * 3} STARS</div>`;
     h += `<div class="dim">${rule}</div>\n`;
-    h += item(next ? `CONTINUE        ${next.id}  ${next.title.toUpperCase()}` : 'CONTINUE');
+    h += item(next ? `CONTINUE          ${next.id}  ${next.title.toUpperCase()}` : 'CONTINUE');
+    const daily = Daily.problem();
+    const streak = Daily.streak();
+    h += item(daily ? `DAILY CHALLENGE   ${daily.id}  ${daily.title.toUpperCase()}   ${Daily.doneToday() ? '[DONE] ' : ''}${streak ? 'STREAK ' + streak : ''}` : 'DAILY CHALLENGE');
+    const lastMock = Mock.history[0];
+    h += item(`MOCK INTERVIEW    3 PROBLEMS, 45 MIN${lastMock ? '   LAST: ' + lastMock.score + '/100 ' + lastMock.verdict : ''}`);
     this.OPTIONS.forEach(o => { h += item(o); });
     h += `\n<div class="dim">JAVA RUNTIME: ${Runner.state === 'ready' ? 'READY' : Runner.state === 'failed' ? 'FAILED TO LOAD (' + esc(Runner.error) + '). TRY RELOADING.' : 'LOADING IN THE BACKGROUND... (FIRST VISIT ONLY: A REAL JAVA VM IS DOWNLOADING)'}</div>`;
     h += `<div class="dim">TIP: YOUR FIRST RUN TAKES 10-30 SECONDS WHILE THE COMPILER WARMS UP. AFTER THAT IT'S QUICK.</div>`;
@@ -84,9 +89,11 @@ const MainMenu = {
   activate(i) {
     Sound.beep(990, 40, 0.03);
     if (i === 0) Nav.openProblem(this.continueIndex(), null);
-    if (i === 1) MenuView.open(SelectMenu);
-    if (i === 2) MenuView.open(ProgressMenu);
-    if (i === 3) MenuView.open(SettingsMenu);
+    if (i === 1) Daily.open();
+    if (i === 2) MenuView.open(MockMenu);
+    if (i === 3) MenuView.open(SelectMenu);
+    if (i === 4) MenuView.open(ProgressMenu);
+    if (i === 5) MenuView.open(SettingsMenu);
   },
 };
 
@@ -355,12 +362,12 @@ const Victory = {
     const letters = Math.min(banner.length, Math.floor(t * banner.length / 600));
     let starRow = '';
     for (let i = 0; i < 3; i++) starRow += i < this.starsShown ? ' * ' : i < this.info.stars ? '   ' : ' . ';
-    const { p, stars, seconds, runs, hints, newBest } = this.info;
+    const { p, stars, seconds, runs, hints, newBest, streak } = this.info;
     const msg = stars === 3 ? "PERFECT. THAT'S INTERVIEW READY."
       : stars === 2 ? 'NICE! NEXT TIME TRY IT IN INTERVIEW MODE WITH NO HINTS.'
       : 'SOLVED WITH HELP. CLOSE IT AND RETYPE IT FROM MEMORY TOMORROW.';
     let h = `<div class="banner">${banner.slice(0, letters)}&nbsp;</div><div class="stars">${starRow}</div>`;
-    h += `${p.id}  ${esc(p.title.toUpperCase())}\nTIME ${clock(seconds)}     RUNS ${runs}     HINTS ${hints}${newBest ? '     NEW BEST!' : ''}\n\n${msg}\n`;
+    h += `${p.id}  ${esc(p.title.toUpperCase())}\nTIME ${clock(seconds)}     RUNS ${runs}     HINTS ${hints}${newBest ? '     NEW BEST!' : ''}\n${streak ? `DAILY CHALLENGE DONE!  STREAK: ${streak} DAY${streak === 1 ? '' : 'S'}\n` : ''}\n${msg}\n`;
     const opts = ['NEXT PROBLEM', Assistant.isOnline() ? 'AI REVIEW: BIG-O, EDGE CASES, STYLE  (R)' : 'AI REVIEW  (ADD A FREE GEMINI KEY IN SETTINGS)', 'BACK TO EDITOR'];
     if (this.ready()) {
       h += '<div class="items">' + opts.map((o, i) =>

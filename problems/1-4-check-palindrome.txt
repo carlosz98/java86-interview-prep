@@ -12,6 +12,7 @@ and backwards, using recursion.
 END
 EXAMPLE: checkPalindrome("level") -> true
 EXAMPLE: checkPalindrome("hello") -> false
+BIGO: O(n^2) | O(n^2) | Up to n/2 calls, and each substring() copies the string.
 SIGNATURE: public static boolean checkPalindrome(String text)
 STARTER:
 public static boolean checkPalindrome(String text) {

@@ -1,0 +1,49 @@
+ID: 4.4
+TRACK: 4
+TRACKNAME: Intuit Set
+TITLE: Reverse Linked List
+DIFFICULTY: EASY
+TAGS: LINKED LIST, RECURSION
+SOURCE: LeetCode (Intuit tag)
+LEETCODE: #206 Reverse Linked List
+DESCRIPTION:
+Given the head of a singly linked list, reverse the list
+and return the new head.
+A ListNode has int val and ListNode next. It's already
+defined for you; don't write the class.
+Try the loop version first, then the recursive one.
+END
+EXAMPLE: reverseList([1, 2, 3, 4, 5]) -> [5, 4, 3, 2, 1]
+EXAMPLE: reverseList([]) -> []
+BIGO: O(n) | O(1) | Each node is visited once; only three pointers are used.
+SIGNATURE: public static ListNode reverseList(ListNode head)
+STARTER:
+public static ListNode reverseList(ListNode head) {
+
+    // prev: the reversed part so far (starts empty)
+    ListNode prev = null;
+    ListNode current = head;
+
+    while (current != null) {
+
+        // Save the rest of the list before we change the arrow
+        ListNode next = current.next;
+
+        // Point this node backwards
+        current.next = ___;
+
+        // Move both pointers one step forward
+        prev = current;
+        current = ___;
+    }
+
+    // prev is the new head
+    return ___;
+}
+END
+HINT: You need three pointers: prev, current and next.
+HINT: Save current.next BEFORE you change it, or you lose the rest of the list.
+TEST: reverseList(ListNode.of(1, 2, 3, 4, 5)) => ListNode.of(5, 4, 3, 2, 1)
+TEST: reverseList(ListNode.of(1, 2)) => ListNode.of(2, 1)
+TEST: reverseList(ListNode.of(7)) => ListNode.of(7)
+TEST: reverseList(null) => ListNode.of()

@@ -134,12 +134,57 @@ public final class Runner {
         return result;
     }
 
+    // Ready-made ListNode class (int val, ListNode next) plus ListNode.of(1, 2, 3) for tests
+    private static final String LISTNODE = ""
+        + "    static class ListNode {\n"
+        + "        int val;\n"
+        + "        ListNode next;\n"
+        + "        ListNode() { }\n"
+        + "        ListNode(int val) { this.val = val; }\n"
+        + "        ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n"
+        + "        static ListNode of(int... values) {\n"
+        + "            ListNode dummy = new ListNode(0);\n"
+        + "            ListNode tail = dummy;\n"
+        + "            for (int v : values) { tail.next = new ListNode(v); tail = tail.next; }\n"
+        + "            return dummy.next;\n"
+        + "        }\n"
+        + "        public String toString() {\n"
+        + "            StringBuilder sb = new StringBuilder(\"[\");\n"
+        + "            ListNode n = this;\n"
+        + "            int count = 0;\n"
+        + "            while (n != null && count < 1000) {\n"
+        + "                if (count > 0) sb.append(\", \");\n"
+        + "                sb.append(n.val);\n"
+        + "                n = n.next;\n"
+        + "                count++;\n"
+        + "            }\n"
+        + "            if (n != null) sb.append(\", ... (cycle?)\");\n"
+        + "            return sb.append(\"]\").toString();\n"
+        + "        }\n"
+        + "    }\n"
+        ;
+
+    private static boolean needsListNode(Problem problem, String userCode) {
+        StringBuilder all = new StringBuilder(userCode).append(' ').append(problem.signature);
+        for (String[] test : problem.tests) {
+            all.append(' ').append(test[0]).append(' ').append(test[1]);
+        }
+        boolean mentioned = Pattern.compile("\\bListNode\\b").matcher(all).find();
+        boolean ownClass = Pattern.compile("class\\s+ListNode\\b").matcher(userCode).find();
+        return mentioned && !ownClass;
+    }
+
     // Builds: import java.util.*; public class Solution { <your code> <helpers> <main with tests> }
     private static String buildSource(Problem problem, String userCode) {
         StringBuilder sb = new StringBuilder();
         sb.append("import java.util.*;\n");
         sb.append("public class Solution {\n");
         sb.append(userCode).append("\n");
+
+        // Linked-list problems get a ListNode class for free (unless you wrote your own)
+        if (needsListNode(problem, userCode)) {
+            sb.append(LISTNODE);
+        }
 
         // Turns any value (including arrays) into comparable text
         sb.append("    static String j86Norm(Object o) {\n");

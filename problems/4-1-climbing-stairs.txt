@@ -15,6 +15,7 @@ Remember answers you already computed (memoization).
 END
 EXAMPLE: climbStairs(2) -> 2    (1+1, 2)
 EXAMPLE: climbStairs(3) -> 3    (1+1+1, 1+2, 2+1)
+BIGO: O(n) | O(n) | Memoization computes each step once; the memo array has n slots.
 SIGNATURE: public static int climbStairs(int n)
 STARTER:
 public static int climbStairs(int n) {

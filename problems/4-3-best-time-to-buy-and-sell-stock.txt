@@ -1,0 +1,48 @@
+ID: 4.3
+TRACK: 4
+TRACKNAME: Intuit Set
+TITLE: Best Time to Buy and Sell Stock
+DIFFICULTY: EASY
+TAGS: ARRAY, ONE PASS
+SOURCE: LeetCode (Intuit tag)
+LEETCODE: #121 Best Time to Buy and Sell Stock
+DESCRIPTION:
+prices[i] is a stock's price on day i. Buy on one day and
+sell on a LATER day. Return the maximum profit, or 0 if
+no profit is possible.
+Aim for one pass: O(n) time, O(1) space.
+END
+EXAMPLE: maxProfit([7, 1, 5, 3, 6, 4]) -> 5    (buy at 1, sell at 6)
+EXAMPLE: maxProfit([7, 6, 4, 3, 1]) -> 0       (prices only fall)
+BIGO: O(n) | O(1) | One pass, keeping just two numbers.
+SIGNATURE: public static int maxProfit(int[] prices)
+STARTER:
+public static int maxProfit(int[] prices) {
+
+    // Cheapest price seen so far, and best profit so far
+    int minPrice = Integer.MAX_VALUE;
+    int best = 0;
+
+    for (int price : prices) {
+
+        // Found a cheaper day to buy?
+        if (price < minPrice) {
+            minPrice = ___;
+        }
+
+        // Selling today: is this the best profit yet?
+        else if (price - minPrice > best) {
+            best = ___;
+        }
+    }
+
+    return ___;
+}
+END
+HINT: You only need two numbers: the cheapest price so far and the best profit so far.
+HINT: For each day, profit if you sold today = price - cheapest price before today.
+TEST: maxProfit(new int[]{7, 1, 5, 3, 6, 4}) => 5
+TEST: maxProfit(new int[]{7, 6, 4, 3, 1}) => 0
+TEST: maxProfit(new int[]{2, 4, 1}) => 2
+TEST: maxProfit(new int[]{1}) => 0
+TEST: maxProfit(new int[]{3, 2, 6, 5, 0, 3}) => 4

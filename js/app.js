@@ -9,9 +9,9 @@ const Nav = {
     this.current = id;
   },
 
-  openProblem(index, mode) {
+  openProblem(index, mode, force) {
     this.showSection('screen-work');
-    Work.openProblem(index, mode);
+    Work.openProblem(index, mode, force);
   },
 
   showWork() {

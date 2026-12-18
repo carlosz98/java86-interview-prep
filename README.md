@@ -74,6 +74,17 @@ Without a key, everything else still works: problems, compiler, tests, built-in 
 
 Download **VT323** (free, from Google Fonts), and copy `VT323-Regular.ttf` into the `fonts\` folder. Without it, the app uses a bold monospace font.
 
+## Interview practice modes (web version)
+
+- **Mock Interview:** 3 problems (easy, easy, medium), 45 minutes. Curly plays the interviewer.
+  Explain your plan, code it, then answer a Big-O question. You get a score out of 100,
+  a hiring verdict (STRONG HIRE / HIRE / LEAN HIRE / NOT YET) and what to work on.
+- **Explain your plan:** in INTERVIEW mode, your first run waits until you type
+  `PLAN <your approach, data structure and Big-O>`. `PLAN SKIP` works but caps you at 2 stars.
+- **Daily Challenge:** one problem per day for everyone, picked from the date. Solve it to build a streak.
+- **Intuit set:** Two Sum, Best Time to Buy and Sell Stock, Reverse Linked List, Merge Two Sorted Lists,
+  Happy Number and Course Schedule II. `ListNode` (with `ListNode.of(1, 2, 3)`) is built in.
+
 ## What's new in v2
 
 - **Boot sequence with sound:**

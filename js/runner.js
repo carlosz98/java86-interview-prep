@@ -90,12 +90,46 @@ const Runner = {
   // Give CheerpJ a moment to finish writing to the console element
   settle() { return new Promise(res => setTimeout(res, 60)); },
 
+  // Linked-list problems get a ListNode class for free (unless you wrote your own)
+  LISTNODE: `    static class ListNode {
+        int val;
+        ListNode next;
+        ListNode() { }
+        ListNode(int val) { this.val = val; }
+        ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+        static ListNode of(int... values) {
+            ListNode dummy = new ListNode(0);
+            ListNode tail = dummy;
+            for (int v : values) { tail.next = new ListNode(v); tail = tail.next; }
+            return dummy.next;
+        }
+        public String toString() {
+            StringBuilder sb = new StringBuilder("[");
+            ListNode n = this;
+            int count = 0;
+            while (n != null && count < 1000) {
+                if (count > 0) sb.append(", ");
+                sb.append(n.val);
+                n = n.next;
+                count++;
+            }
+            if (n != null) sb.append(", ... (cycle?)");
+            return sb.append("]").toString();
+        }
+    }
+`,
+  needsListNode(problem, userCode) {
+    const all = userCode + ' ' + (problem.signature || '') + ' ' + problem.tests.map(t => t.join(' ')).join(' ');
+    return /\bListNode\b/.test(all) && !/class\s+ListNode\b/.test(userCode);
+  },
+
   // Java 8 source (the in-browser javac is Java 8)
   buildSource(problem, userCode, className) {
     const M = this.MARK;
     let s = 'import java.util.*;\n';
     s += 'public class ' + className + ' {\n';
     s += userCode + '\n';
+    if (this.needsListNode(problem, userCode)) s += this.LISTNODE;
     s += `    static String j86Norm(Object o) {
         if (o == null) return "null";
         if (o instanceof int[]) return Arrays.toString((int[]) o);

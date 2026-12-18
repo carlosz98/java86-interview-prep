@@ -15,6 +15,7 @@ Decrypt it back to the original sentence.
 END
 EXAMPLE: decrypt("world hel2o") -> "hello world"
 EXAMPLE: decrypt("b3 a2c") -> "aac bbb"
+BIGO: O(n) | O(n) | Each character is read once, and the output grows with the input.
 SIGNATURE: public static String decrypt(String text)
 STARTER:
 // Helper: expands one word, e.g. "hel2o" -> "hello"

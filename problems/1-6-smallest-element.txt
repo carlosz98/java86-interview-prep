@@ -13,6 +13,7 @@ The tests start at index 0.
 END
 EXAMPLE: findSmallest([2, 3, 5, 6, 1, 7], 0) -> 1
 EXAMPLE: findSmallest([9], 0) -> 9
+BIGO: O(n) | O(n) | One call per element; the stack is n calls deep.
 SIGNATURE: public static int findSmallest(int[] arr, int index)
 STARTER:
 public static int findSmallest(int[] arr, int index) {
