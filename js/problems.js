@@ -72,7 +72,7 @@ const Problems = {
   // The PROBLEM panel, laid out like a page: title, one info line, description,
   // then small headings. Bright text = what you need; dim text = extra info.
   describe(p, mode, solved) {
-    const meta = [p.id, p.difficulty, p.tags, p.leetcode ? 'LEETCODE ' + p.leetcode : ''].filter(Boolean).join('  ·  ');
+    const meta = [p.id, p.difficulty, p.tags, p.leetcode ? 'LEETCODE ' + p.leetcode : ''].filter(Boolean).join('  |  ');
     let h = `<div class="p-title">${esc(p.title.toUpperCase())}${solved ? ' <span class="p-solved">[SOLVED]</span>' : ''}</div>`;
     h += `<div class="p-meta">${esc(meta)}</div>`;
     h += `<div class="p-body">${esc(this.reflow(p.description))}</div>`;
@@ -81,10 +81,10 @@ const Problems = {
     }
     h += `<div class="p-h">YOUR METHOD</div><div class="p-code">${esc(p.signature)}</div>`;
     const tip = mode === 'LEARN'
-      ? `LEARN MODE: FILL IN EVERY ___  ·  F2 HINT  ·  F5 RUNS ${p.tests.length} TESTS`
-      : `INTERVIEW MODE: WRITE IT FROM SCRATCH  ·  HINTS AFTER YOUR FIRST RUN  ·  F5 RUNS ${p.tests.length} TESTS`;
+      ? `LEARN MODE: FILL IN EVERY ___  |  F2 HINT  |  F5 RUNS ${p.tests.length} TESTS`
+      : `INTERVIEW MODE: WRITE IT FROM SCRATCH  |  HINTS AFTER YOUR FIRST RUN  |  F5 RUNS ${p.tests.length} TESTS`;
     h += `<div class="p-note">${tip}<br>WRITE ONLY THE METHOD(S): NO class, NO main().</div>`;
-    if (p.source) h += `<div class="p-note">SOURCE: ${esc(p.source)}  ·  TRACK ${esc(p.track)}: ${esc(p.trackName.toUpperCase())}</div>`;
+    if (p.source) h += `<div class="p-note">SOURCE: ${esc(p.source)}  |  TRACK ${esc(p.track)}: ${esc(p.trackName.toUpperCase())}</div>`;
     return h;
   },
 

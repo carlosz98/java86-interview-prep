@@ -21,13 +21,20 @@ const MenuView = {
       const i = items.length;
       items.push(i);
       const sel = i === this.selected;
-      return `<div class="item${sel ? ' selected' : ''}${faded ? ' locked' : ''}" data-i="${i}">${sel ? '> ' : '  '}${esc(text)}</div>`;
+      return `<div class="item${sel ? ' selected' : ''}${faded ? ' locked' : ''}" data-i="${i}" role="menuitem" aria-current="${sel}">${sel ? '> ' : '  '}${esc(text)}</div>`;
     };
     document.getElementById('menu-body').innerHTML = this.screen.render(item);
     document.getElementById('menu-footer').textContent = this.screen.footer || '';
     this.count = items.length;
     document.querySelectorAll('#menu-body .item').forEach(el => {
       el.onclick = () => { this.selected = Number(el.dataset.i); this.draw(); this.screen.activate(this.selected); };
+      // Hovering moves the highlight bar, so mouse and keyboard always agree
+      el.onmouseenter = () => {
+        const i = Number(el.dataset.i);
+        if (i === this.selected) return;
+        this.selected = i;
+        this.draw();
+      };
     });
   },
 

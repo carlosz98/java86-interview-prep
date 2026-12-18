@@ -39,6 +39,15 @@ const Work = {
     this.el('console-preview').addEventListener('click', () => this.toggleConsole(true));
     // Click Curly to open his menu of actions
     this.el('curly-face').addEventListener('click', () => Curly.menu());
+    // Key bar buttons do the same as their F-keys
+    document.querySelectorAll('#work-status .key').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cmd = btn.dataset.cmd;
+        if (cmd === 'ASKFOCUS') { this.el('prompt').value = 'ASK '; this.el('prompt').focus(); return; }
+        if (cmd === 'MODETOGGLE') { this.execute('MODE ' + (this.mode === 'LEARN' ? 'INTERVIEW' : 'LEARN')); return; }
+        this.execute(cmd);
+      });
+    });
   },
 
   // Line numbers next to the editor
@@ -483,11 +492,11 @@ const Work = {
   updateHeader() {
     const p = this.current >= 0 ? this.problem() : null;
     const solved = Problems.list.filter(x => Progress.isSolved(x.id)).length;
-    const timer = this.secondsLeft >= 0 ? `<span class="${this.secondsLeft < 300 ? 'err' : ''}">${clock(this.secondsLeft)}</span>  ·  ` : '';
+    const timer = this.secondsLeft >= 0 ? `<span class="${this.secondsLeft < 300 ? 'err' : ''}">${clock(this.secondsLeft)}</span>  |  ` : '';
     const curly = Assistant.isOnline() ? 'CURLY: ' + Assistant.label() : 'CURLY: OFFLINE TIPS';
     this.el('work-header').innerHTML =
       `<span class="h-left">JAVA-86  <span class="dim">/</span>  ${p ? esc(p.id + '  ' + p.title.toUpperCase()) : 'NO PROBLEM'}</span>` +
-      `<span class="h-right dim">${timer}${this.mode}  ·  ${solved}/${Problems.list.length} SOLVED  ·  ${curly}</span>`;
+      `<span class="h-right dim">${timer}${this.mode}  |  ${solved}/${Problems.list.length} SOLVED  |  ${curly}</span>`;
   },
 
   saveCode() {
@@ -496,6 +505,13 @@ const Work = {
 
   // Console text types out a few characters at a time, like a terminal
   out(line) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const con = this.el('console-out');
+      con.textContent += line + '\n';
+      con.scrollTop = con.scrollHeight;
+      if (line.trim()) this.el('console-preview').textContent = line.trim();
+      return;
+    }
     this.pending += line + '\n';
     if (line.trim()) this.el('console-preview').textContent = line.trim();
     if (this.typer) return;

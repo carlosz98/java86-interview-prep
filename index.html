@@ -38,7 +38,7 @@
 
       <!-- MENUS (main, select, progress, settings) are drawn into this -->
       <section class="screen" id="screen-menu">
-        <div class="menu" id="menu-body"></div>
+        <div class="menu" id="menu-body" role="menu"></div>
         <div class="footer" id="menu-footer"></div>
       </section>
 
@@ -62,12 +62,12 @@
               <legend>EDITOR</legend>
               <div class="editor-wrap">
                 <pre class="gutter" id="gutter">1</pre>
-                <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+                <textarea id="editor" aria-label="Code editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
               </div>
               <!-- Curly, the {} tutor mascot -->
               <div class="curly" id="curly" title="Click me to ask a question">
-                <div class="bubble" id="curly-bubble"></div>
-                <div class="face" id="curly-face">{•‿•}</div>
+                <div class="bubble" id="curly-bubble" role="status" aria-live="polite"></div>
+                <button class="face" id="curly-face" aria-label="Curly, your tutor. Open his menu">{•‿•}</button>
               </div>
             </fieldset>
             <!-- Pop-up console: click the bar (or Ctrl+`) to show/hide -->
@@ -80,11 +80,21 @@
             </fieldset>
             <div class="prompt-row">
               <span>&gt;</span>
-              <input id="prompt" spellcheck="false" autocomplete="off" placeholder="TYPE HELP, OR ASK CURLY A QUESTION ENDING IN ?">
+              <input id="prompt" aria-label="Command prompt" spellcheck="false" autocomplete="off" placeholder="TYPE HELP, OR ASK CURLY A QUESTION ENDING IN ?">
             </div>
           </div>
         </div>
-        <div class="footer status" id="work-status"><b>F5</b> RUN  ·  <b>F2</b> HINT  ·  <b>F4</b> ASK CURLY  ·  <b>F6</b> LEARN/INTERVIEW  ·  <b>F7/F8</b> PREV/NEXT  ·  <b>F10</b> MENU  ·  <b>F1</b> ALL KEYS</div>
+        <!-- Key bar: every shortcut is also a button (many laptops need Fn for F-keys) -->
+        <nav class="footer status" id="work-status" aria-label="Shortcuts">
+          <button class="key" data-cmd="RUN"><b>F5</b> RUN</button>
+          <button class="key" data-cmd="HINT"><b>F2</b> HINT</button>
+          <button class="key" data-cmd="ASKFOCUS"><b>F4</b> ASK CURLY</button>
+          <button class="key" data-cmd="MODETOGGLE"><b>F6</b> LEARN/INTERVIEW</button>
+          <button class="key" data-cmd="PREV"><b>F7</b> PREV</button>
+          <button class="key" data-cmd="NEXT"><b>F8</b> NEXT</button>
+          <button class="key" data-cmd="MENU"><b>F10</b> MENU</button>
+          <button class="key" data-cmd="HELP"><b>F1</b> ALL KEYS</button>
+        </nav>
       </section>
 
     </div>

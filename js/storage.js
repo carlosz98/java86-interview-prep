@@ -80,6 +80,7 @@ function toggleView() {
   Settings.save();
   Settings.apply();
 
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const after = glass.getBoundingClientRect();
   const scale = before.width / after.width;
   const dx = before.left - after.left * scale;
