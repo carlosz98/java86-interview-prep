@@ -25,7 +25,7 @@ const Work = {
     EditorAssist.attach(editor, () => { this.saveCode(); this.updateGutter(); Curly.watchTyping(); });
     editor.addEventListener('input', () => { this.saveCode(); this.updateGutter(); Curly.watchTyping(); });
     // Keep the line numbers lined up with the code while scrolling
-    editor.addEventListener('scroll', () => { this.el('gutter').scrollTop = editor.scrollTop; });
+    editor.addEventListener('scroll', () => { this.el('gutter').scrollTop = editor.scrollTop; Highlight.sync(); });
     const prompt = this.el('prompt');
     prompt.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
@@ -57,6 +57,7 @@ const Work = {
     for (let i = 1; i <= n; i++) text += i + '\n';
     this.el('gutter').textContent = text;
     this.el('gutter').scrollTop = this.el('editor').scrollTop;
+    Highlight.refresh();
   },
 
   // ---------------- Pop-up console ----------------
@@ -225,6 +226,7 @@ const Work = {
     const p = this.problem();
     [this.runs, this.hintsUsed, this.aiHints, this.usedSolution].forEach(m => delete m[p.id]);
     Plan.forget(p.id);
+    Curly.cool = false;
     this.problemStart = Date.now();
     Progress.setLast(p.id);
     Assistant.clearHistory();
@@ -292,7 +294,8 @@ const Work = {
       waitTimer = setInterval(tick, 1000);
     }
     this.out('COMPILING ' + p.id + '...');
-    Curly.setMood('think');
+    Curly.setMood(firstRun ? 'think' : 'watch');
+    Desk.setCompiling(true);
     let r;
     try {
       r = await Runner.run(p, code);
@@ -303,7 +306,9 @@ const Work = {
       r.compileErrors = 'RUN ERROR: ' + (e.message || e);
     }
     clearInterval(waitTimer);
+    Desk.setCompiling(false);
     if (firstRun) Curly.hide();
+    await this.revealTests(p, r);
     this.running = false;
     this.showResult(p, r);
   },
@@ -337,7 +342,7 @@ const Work = {
       return;
     }
 
-    r.report.forEach(l => this.out('  ' + l));
+    if (!r.revealed) r.report.forEach(l => this.out('  ' + l));
     if (r.userOutput.trim()) {
       this.out('  YOUR PRINT OUTPUT:');
       r.userOutput.split('\n').slice(0, 15).forEach(l => this.out('    ' + l));
@@ -353,6 +358,7 @@ const Work = {
       const before = Progress.get(p.id);
       const newBest = !!before && before.stars > 0 && (stars > before.stars || (before.bestSeconds >= 0 && seconds < before.bestSeconds));
       Progress.markSolved(p.id, stars, seconds);
+      if (stars === 3) Curly.cool = true;
       this.out(`  *** ALL TESTS PASSED ***   ${starText(stars)}   TIME ${clock(seconds)}`);
       this.out('');
       this.stopTimer();
@@ -378,6 +384,20 @@ const Work = {
     Curly.setMood('worried', 3000);
     Curly.say(Curly.explainRun(r), 15000, [{ label: 'WHY?', cmd: 'WHY' }, { label: 'HINT', cmd: 'HINT' }]);
     this.updateHeader();
+  },
+
+  // Test results print one line at a time with a beep each: high for PASS, low for FAIL
+  async revealTests(p, r) {
+    if (!r.compiled || r.precheckFailed || !r.report.length) return;
+    r.revealed = true;
+    this.toggleConsole(true);
+    const fast = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const line of r.report) {
+      this.out('  ' + line);
+      if (/PASS/.test(line)) Sound.beep(1320, 35, 0.03);
+      else if (/FAIL|ERROR|TIMEOUT/.test(line)) Sound.beep(196, 90, 0.04);
+      if (!fast) await new Promise(res => setTimeout(res, 170));
+    }
   },
 
   hint() {
@@ -536,13 +556,19 @@ const Work = {
   updateHeader() {
     const p = this.current >= 0 ? this.problem() : null;
     const solved = Problems.list.filter(x => Progress.isSolved(x.id)).length;
-    const timer = this.secondsLeft >= 0 ? `<span class="${this.secondsLeft < 300 ? 'err' : ''}">${clock(this.secondsLeft)}</span>  |  ` : '';
-    const curly = Assistant.isOnline() ? 'CURLY: ' + Assistant.label() : 'CURLY: OFFLINE TIPS';
+    // Only what matters right now: the problem, the clock, the mode, the streak.
+    // (Solved count and Curly's AI status live on the main menu.)
+    let timer = '';
+    if (this.secondsLeft >= 0) {
+      const cls = (Mock.active ? 'big-clock' : '') + (this.secondsLeft < 300 ? ' low err' : '') + (Mock.active && this.secondsLeft < 60 ? ' last' : '');
+      timer = `<span class="${cls.trim()}">${clock(this.secondsLeft)}</span>  <span class="dim">|</span>  `;
+    }
     const mode = Mock.active ? `MOCK ${Mock.active.at + 1}/${Mock.active.problems.length}` : this.mode;
     const streak = Daily.streak() ? `  |  STREAK ${Daily.streak()}` : '';
+    void solved;
     this.el('work-header').innerHTML =
-      `<span class="h-left">JAVA-86  <span class="dim">/</span>  ${p ? esc(p.id + '  ' + p.title.toUpperCase()) : 'NO PROBLEM'}</span>` +
-      `<span class="h-right dim">${timer}${mode}  |  ${solved}/${Problems.list.length} SOLVED${streak}  |  ${curly}</span>`;
+      `<span class="h-left">${p ? esc(p.id + '  ' + p.title.toUpperCase()) : 'NO PROBLEM'}</span>` +
+      `<span class="h-right">${timer}<span class="dim">${mode}${streak}</span></span>`;
   },
 
   saveCode() {

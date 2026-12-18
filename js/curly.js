@@ -13,7 +13,11 @@ const Curly = {
     happy: '{^‿^}',
     wow: '{°o°}',
     wave: '{^‿^}/',
+    cool: '{-‿-}',      // after a 3-star solve (CSS draws the sunglasses on top)
+    sweat: '{•_•;}',    // under 5 minutes left
+    watch: '{._.}',     // eyes down on the console while your code runs
   },
+  cool: false,          // keeps the sunglasses on until the next problem
   face: null,
   bubble: null,
   mood: 'idle',
@@ -32,8 +36,23 @@ const Curly = {
   },
 
   // ---------- Faces and moods ----------
+  // What Curly looks like when nothing else is going on
+  baseFace() {
+    if (this.cool) return 'cool';
+    if (typeof Work !== 'undefined' && Work.secondsLeft > 0 && Work.secondsLeft < 300) return 'sweat';
+    return 'idle';
+  },
+
   idleTick() {
     if (this.mood !== 'idle') return;
+    const base = this.baseFace();
+    if (base !== 'idle') {
+      this.face.textContent = this.FACES[base];
+      this.face.classList.toggle('sweat', base === 'sweat');
+      this.face.classList.toggle('cool', base === 'cool');
+      return;
+    }
+    this.face.classList.remove('sweat', 'cool');
     if (Math.random() < 0.55) {
       this.face.textContent = this.FACES.blink;
       setTimeout(() => { if (this.mood === 'idle') this.face.textContent = this.FACES.idle; }, 150);
@@ -41,7 +60,7 @@ const Curly = {
   },
 
   lookAt(x, y) {
-    if (this.mood !== 'idle' || !this.face.offsetParent) return;
+    if (this.mood !== 'idle' || !this.face.offsetParent || this.baseFace() !== 'idle') return;
     const now = Date.now();
     if (now - this.lastLook < 120) return;
     this.lastLook = now;
@@ -58,14 +77,20 @@ const Curly = {
   setMood(mood, ms) {
     clearInterval(this.thinkTimer);
     this.mood = mood;
-    this.face.classList.remove('bounce', 'shake');
+    this.face.classList.remove('bounce', 'shake', 'watching', 'sweat', 'cool');
     void this.face.offsetWidth; // restart the CSS animation
     if (mood === 'think') {
       let i = 0;
       this.thinkTimer = setInterval(() => { this.face.textContent = this.FACES.think[i++ % 3]; }, 250);
+    } else if (mood === 'idle') {
+      const base = this.baseFace();
+      this.face.textContent = this.FACES[base];
+      if (base === 'sweat') this.face.classList.add('sweat');
+      if (base === 'cool') this.face.classList.add('cool');
     } else {
       this.face.textContent = this.FACES[mood] || this.FACES.idle;
     }
+    if (mood === 'watch') this.face.classList.add('watching');
     if (mood === 'happy' || mood === 'wave') this.face.classList.add('bounce');
     if (mood === 'worried') this.face.classList.add('shake');
     if (ms) setTimeout(() => { if (this.mood === mood) this.setMood('idle'); }, ms);

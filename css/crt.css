@@ -18,6 +18,15 @@ body.amber {
   --faint: #5f3c00;
   --glow: 0 0 2px var(--fg), 0 0 8px rgba(255, 176, 0, .7), 0 0 18px rgba(255, 176, 0, .3);
 }
+/* Paper-white phosphor (SETTINGS), like early Mac-era monitors */
+body.white {
+  --bg: #0b0c0e;
+  --fg: #e9eef2;
+  --dim: #9aa4ad;
+  --faint: #3d444b;
+  --error: #ff8a6a;
+  --glow: 0 0 2px rgba(240, 246, 255, .9), 0 0 8px rgba(220, 232, 255, .45), 0 0 18px rgba(220, 232, 255, .18);
+}
 body.no-glow { --glow: none; }
 
 * { box-sizing: border-box; }
@@ -35,7 +44,7 @@ html, body {
 body {
   /* dark room, with a wooden desk along the bottom */
   background:
-    linear-gradient(180deg, transparent 84%, #2a1d13 84%, #3a2919 86%, #2b1e14 100%),
+    linear-gradient(180deg, transparent 83%, #2a1d13 83%, #3a2919 85%, #2b1e14 100%),
     radial-gradient(ellipse at 50% 35%, #26262b 0%, #121215 60%, #08080a 100%);
 }
 
@@ -135,7 +144,8 @@ body {
 .neck, .base { display: none; }
 
 /* ---- View 1: MONITOR (the whole computer on the desk) ---- */
-body.desk .case { width: min(98.5vw, 129vh); height: auto; aspect-ratio: 1.36; border-radius: 26px 26px 18px 18px; }
+body.desk .computer { justify-content: flex-start; padding-top: 1.2vh; }
+body.desk .case { width: min(96vw, 118vh); height: auto; aspect-ratio: 1.36; border-radius: 26px 26px 18px 18px; }
 body.desk .recess { top: 3.4%; left: 3.6%; right: 3.6%; bottom: 12%; padding: 2% 2.4%; }
 body.desk .chin { left: 3.6%; right: 3.6%; height: 12%; }
 body.desk .neck, body.desk .base { display: block; }
@@ -508,4 +518,262 @@ button:focus-visible, .item:focus-visible, a:focus-visible {
   .glass { font-size: 14px; }
   body.desk .glass { font-size: 11px; }
   .curly .bubble { max-width: 80vw; }
+}
+
+
+/* ============ Desk: keyboard + coffee mug (MONITOR view only) ============ */
+.deskset {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: .6vh;
+  transform: translateX(-50%);
+  align-items: flex-end;
+  gap: 6vw;
+  pointer-events: none;
+  z-index: 2;
+}
+body.desk .deskset { display: flex; }
+
+.keyboard {
+  width: min(46vw, 52vh);
+  aspect-ratio: 3.4;
+  padding: 1.1% 1.4%;
+  border-radius: 6px 6px 10px 10px;
+  background: linear-gradient(180deg, #ddd5bd, #c6bb9e);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, .6), inset 0 2px 0 rgba(255, 255, 255, .55), inset 0 -3px 0 rgba(0, 0, 0, .15);
+  transform: perspective(700px) rotateX(38deg);
+  transform-origin: 50% 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3%;
+  container-type: inline-size;
+}
+.kb-row { display: flex; gap: .55%; flex: 1; }
+.kb-key {
+  flex: 1;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #efe9d8, #d9d0b7);
+  box-shadow: 0 2px 0 #a99d80, inset 0 1px 0 rgba(255, 255, 255, .7);
+  color: #6d654f;
+  font: 1.9cqw/1 "VT323", monospace;
+  display: flex;
+  align-items: flex-start;
+  padding: 3% 0 0 5%;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: transform .05s, box-shadow .05s, background .2s;
+}
+.kb-key.dark { background: linear-gradient(180deg, #b9b098, #a39a80); color: #4d4636; }
+.kb-key.down {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #a99d80, inset 0 1px 2px rgba(0, 0, 0, .25);
+  background: linear-gradient(180deg, #e3dcc6, #cfc5aa);
+}
+
+.mug { position: relative; width: min(7vw, 9vh); aspect-ratio: .85; margin-bottom: 1.2vh; }
+.mug-body {
+  position: absolute;
+  inset: 0 18% 0 0;
+  border-radius: 6% 6% 22% 22% / 4% 4% 14% 14%;
+  background: linear-gradient(90deg, #cfc8b8, #f4f0e6 35%, #e4ddcd 70%, #b9b2a2);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, .55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2f7d2f;
+  font: min(1.6vw, 2vh) "VT323", monospace;
+}
+.mug-body::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 4%; right: 4%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #3b2414 55%, #6b5845 75%, #ddd5c4 100%);
+}
+.mug-handle {
+  position: absolute;
+  right: 0;
+  top: 22%;
+  width: 34%;
+  height: 46%;
+  border: min(.9vw, 1.1vh) solid #ddd6c6;
+  border-left: 0;
+  border-radius: 0 50% 50% 0;
+}
+.steam {
+  position: absolute;
+  bottom: 100%;
+  width: 14%;
+  height: 120%;
+  border-radius: 50%;
+  border-left: 2px solid rgba(255, 255, 255, .35);
+  opacity: 0;
+  filter: blur(1px);
+}
+.steam:nth-child(1) { left: 18%; }
+.steam:nth-child(2) { left: 38%; animation-delay: .5s !important; }
+.steam:nth-child(3) { left: 58%; animation-delay: 1s !important; }
+body.compiling .steam { animation: steam 1.6s ease-out infinite; }
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(20%) scaleY(.6); }
+  30% { opacity: .9; }
+  100% { opacity: 0; transform: translateY(-40%) translateX(30%) scaleY(1.1); }
+}
+
+/* ============ Header: just what you're doing right now ============ */
+.big-clock { font-size: 1.55em; letter-spacing: .08em; line-height: .8; }
+.big-clock.low { color: var(--error); }
+.big-clock.last { animation: blink 1s steps(1) infinite; }
+
+/* ============ Editor: phosphor syntax highlighting ============ */
+/* A <pre> with colored code sits behind a see-through textarea that you type in */
+.code-layer { position: relative; flex: 1; min-width: 0; display: flex; }
+.highlight {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font: inherit;
+  line-height: 1.45;
+  tab-size: 4;
+  white-space: pre;
+  overflow: hidden;
+  padding: .2em .2em 0;
+  pointer-events: none;
+  color: var(--fg);
+}
+.code-layer #editor { color: transparent; text-shadow: none; position: relative; z-index: 1; }
+.code-layer #editor::selection { background: color-mix(in srgb, var(--fg) 25%, transparent); color: transparent; }
+.tk-kw { color: color-mix(in srgb, var(--fg) 55%, #fff); }
+.tk-type { color: var(--fg); text-decoration: underline 1px color-mix(in srgb, var(--fg) 30%, transparent); text-underline-offset: .2em; }
+.tk-str, .tk-num { color: var(--dim); }
+.tk-com { color: color-mix(in srgb, var(--dim) 60%, var(--faint)); text-shadow: none; }
+.tk-blank { background: color-mix(in srgb, var(--fg) 22%, transparent); }
+
+/* ============ Curly's bubble docks under the code (never covers it) ============ */
+.editor-frame { flex-direction: column; overflow: hidden; }
+.editor-frame .editor-wrap { flex: 1 1 auto; min-height: 4.5em; }
+.editor-frame:has(.bubble.show) .curly {
+  position: static;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: .5em;
+  margin-top: .4em;
+  border-top: 1px dashed var(--faint);
+  padding-top: .4em;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 55%;
+}
+.editor-frame:has(.bubble.show) .curly .bubble {
+  flex: 1;
+  max-width: none;
+  min-width: 0;
+  max-height: min(11em, 100%);
+  margin-bottom: 0;
+}
+.editor-frame:has(.bubble.show) .curly .bubble::after { right: -7px; bottom: .8em; transform: rotate(-45deg); }
+
+/* Curly's poses */
+/* Sunglasses after a 3-star solve: a bar of light across the eyes */
+.curly .face.cool { position: relative; }
+.curly .face.cool::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 30%;
+  height: .3em;
+  border-radius: .05em .05em .2em .2em;
+  background: var(--fg);
+  box-shadow: var(--glow);
+}
+.curly .face.watching { transform: rotate(10deg) translateY(.12em); }
+.curly .face.sweat { animation: sweat 1.4s ease-in-out infinite; }
+@keyframes sweat { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(.08em) translateY(.05em); } }
+
+/* ============ CRT: burn-in, scan sweep, degauss, power-off ============ */
+.burn-in {
+  position: absolute;
+  left: 0; right: 0;
+  top: 38%;
+  text-align: center;
+  font-size: 8em;
+  letter-spacing: .2em;
+  color: var(--fg);
+  opacity: .035;
+  text-shadow: none;
+  pointer-events: none;
+  user-select: none;
+  filter: blur(1.5px);
+  z-index: 0;
+}
+.sweep {
+  position: absolute;
+  left: 0; right: 0;
+  top: -12%;
+  height: 10%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--fg) 7%, transparent) 70%, color-mix(in srgb, var(--fg) 12%, transparent) 95%, transparent);
+  pointer-events: none;
+  z-index: 49;
+  animation: sweep 9s linear infinite;
+}
+@keyframes sweep { 0% { top: -12%; } 16% { top: 104%; } 100% { top: 104%; } }
+
+/* Curved glass: corners fall off darker, the middle bulges toward you */
+.glass::after {
+  background:
+    radial-gradient(ellipse at 28% 14%, rgba(255, 255, 255, .09) 0%, transparent 38%),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .025) 0%, transparent 45%),
+    radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, .8) 100%);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, .9), inset 0 0 6px 2px rgba(0, 0, 0, .9);
+}
+
+.glass.degauss { animation: degauss .7s ease-out; }
+@keyframes degauss {
+  0% { filter: hue-rotate(0) blur(0); transform: none; }
+  15% { filter: hue-rotate(90deg) saturate(2) blur(1px); transform: skewX(2deg) scale(1.01); }
+  35% { filter: hue-rotate(-70deg) blur(.6px); transform: skewX(-1.5deg); }
+  60% { filter: hue-rotate(30deg); transform: skewX(.6deg); }
+  100% { filter: none; transform: none; }
+}
+
+.glass.power-off { animation: power-off .55s ease-in forwards; }
+@keyframes power-off {
+  0% { transform: scale(1, 1); filter: brightness(1); }
+  45% { transform: scale(1, .006); filter: brightness(3); }
+  75% { transform: scale(.004, .006); filter: brightness(4); }
+  100% { transform: scale(0, 0); filter: brightness(0); }
+}
+
+/* ============ Main menu: streak calendar ============ */
+.cal { display: inline-block; }
+.cal-day { display: inline-block; width: 2ch; height: .75em; margin-right: 1ch; vertical-align: middle; }
+.cal-day.on { background: var(--fg); box-shadow: 0 0 6px var(--fg); }
+.cal-day.off { background: var(--faint); opacity: .6; }
+.cal-day.today { outline: 1px solid var(--fg); outline-offset: 2px; }
+
+/* ============ Mock results: verdict stamp + printed table ============ */
+.stamp {
+  display: inline-block;
+  font-size: 1.9em;
+  letter-spacing: 4px;
+  padding: .05em .4em;
+  border: 3px double var(--fg);
+  transform: rotate(-5deg);
+  margin: .2em 0 .3em .3em;
+}
+.stamp.err { border-color: var(--error); }
+.anim .stamp { animation: stamp .45s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: 1.4s; }
+@keyframes stamp {
+  0% { transform: rotate(-12deg) scale(3); opacity: 0; }
+  100% { transform: rotate(-5deg) scale(1); opacity: 1; }
+}
+.anim .print { animation: print .01s steps(1) both; }
+@keyframes print { from { visibility: hidden; } to { visibility: visible; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep, .glass.degauss, body.compiling .steam, .anim .stamp, .anim .print, .curly .face.sweat, .big-clock.last { animation: none; }
+  .glass.power-off { animation-duration: .01s; }
 }

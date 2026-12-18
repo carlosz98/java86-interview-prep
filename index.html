@@ -17,6 +17,9 @@
   <div class="case" id="monitor">
     <div class="recess">
     <div class="glass" id="glass">
+      <!-- Old monitors kept a ghost of what they showed for years -->
+      <div class="burn-in" aria-hidden="true">JAVA-86</div>
+      <div class="sweep" aria-hidden="true"></div>
 
       <!-- POWER: browsers only allow sound after a click or key press -->
       <section class="screen active" id="screen-power">
@@ -62,7 +65,10 @@
               <legend>EDITOR</legend>
               <div class="editor-wrap">
                 <pre class="gutter" id="gutter">1</pre>
-                <textarea id="editor" aria-label="Code editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+                <div class="code-layer">
+                  <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+                  <textarea id="editor" aria-label="Code editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+                </div>
               </div>
               <!-- Curly, the {} tutor mascot -->
               <div class="curly" id="curly" title="Click me to ask a question">
@@ -114,6 +120,16 @@
   <div class="base"></div>
   </div>
 
+  <!-- On the desk (MONITOR view): a keyboard that mirrors your typing, and a mug that steams while code compiles -->
+  <div class="deskset" aria-hidden="true">
+    <div class="keyboard" id="keyboard"></div>
+    <div class="mug">
+      <div class="steam"></div><div class="steam"></div><div class="steam"></div>
+      <div class="mug-handle"></div>
+      <div class="mug-body">{•}</div>
+    </div>
+  </div>
+
   <!-- Switch between MONITOR view and ZOOM view (also Alt+Z) -->
   <button class="view-btn" id="view-btn" title="Switch view (Alt+Z)">&#10530; ZOOM IN</button>
 
@@ -131,6 +147,7 @@
   <script src="js/screens.js"></script>
   <script src="js/modes.js"></script>
   <script src="js/workspace.js"></script>
+  <script src="js/desk.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

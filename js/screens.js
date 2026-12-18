@@ -80,6 +80,7 @@ const MainMenu = {
     const lastMock = Mock.history[0];
     h += item(`MOCK INTERVIEW    3 PROBLEMS, 45 MIN${lastMock ? '   LAST: ' + lastMock.score + '/100 ' + lastMock.verdict : ''}`);
     this.OPTIONS.forEach(o => { h += item(o); });
+    h += '\n' + Daily.calendarHtml();
     h += `\n<div class="dim">JAVA RUNTIME: ${Runner.state === 'ready' ? 'READY' : Runner.state === 'failed' ? 'FAILED TO LOAD (' + esc(Runner.error) + '). TRY RELOADING.' : 'LOADING IN THE BACKGROUND... (FIRST VISIT ONLY: A REAL JAVA VM IS DOWNLOADING)'}</div>`;
     h += `<div class="dim">TIP: YOUR FIRST RUN TAKES 10-30 SECONDS WHILE THE COMPILER WARMS UP. AFTER THAT IT'S QUICK.</div>`;
     h += `<div class="dim">CURLY: ${Assistant.isOnline() ? 'FULL AI (' + Assistant.label() + ')' : 'OFFLINE TIPS. ADD A FREE GEMINI KEY IN SETTINGS FOR FULL AI.'}</div>`;
@@ -262,7 +263,12 @@ Without a key, Curly gives offline tips.</div>`;
   activate(i) {
     const s = Settings.data;
     const gemini = s.provider === 'GEMINI';
-    if (i === 0) s.phosphor = s.phosphor === 'GREEN' ? 'AMBER' : 'GREEN';
+    if (i === 0) {
+      // GREEN -> AMBER -> WHITE (paper white) -> GREEN
+      const order = ['GREEN', 'AMBER', 'WHITE'];
+      s.phosphor = order[(order.indexOf(s.phosphor) + 1) % order.length];
+      setTimeout(degauss, 0);
+    }
     if (i === 1) { toggleView(); MenuView.draw(); return; }
     if (i === 2) s.glow = !s.glow;
     if (i === 3) s.sound = !s.sound;

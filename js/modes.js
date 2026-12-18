@@ -157,7 +157,7 @@ const BigO = {
 // ---------------- DAILY CHALLENGE + streak ----------------
 // Everyone gets the same problem on the same day. Solve it to keep your streak going.
 const Daily = {
-  data: Object.assign({ streak: 0, best: 0, last: '', total: 0 }, loadJson('j86.daily', {})),
+  data: Object.assign({ streak: 0, best: 0, last: '', total: 0, days: [] }, loadJson('j86.daily', {})),
 
   save() { saveJson('j86.daily', this.data); },
 
@@ -193,8 +193,28 @@ const Daily = {
     this.data.best = Math.max(this.data.best, this.data.streak);
     this.data.total++;
     this.data.last = dayKey();
+    this.data.days = (this.data.days || []).concat(dayKey()).slice(-60);
     this.save();
     return this.data.streak;
+  },
+
+  // Last 7 days on the main menu: a filled block for each day you did the daily
+  calendarHtml() {
+    const names = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    const done = new Set(this.data.days || []);
+    let blocks = '';
+    let labels = '';
+    for (let back = 6; back >= 0; back--) {
+      const d = new Date();
+      d.setDate(d.getDate() - back);
+      const on = done.has(dayKey(d));
+      const today = back === 0 ? ' day-today' : '';
+      blocks += `<span class="cal-day ${on ? 'on' : 'off'}${today}"></span>`;
+      labels += names[d.getDay()] + ' ';
+    }
+    const best = this.data.best ? `   BEST ${this.data.best}` : '';
+    return `<div class="dim">DAILY STREAK   ${this.streak()} DAY${this.streak() === 1 ? '' : 'S'}${best}</div>`
+      + `<div class="cal">  ${blocks}\n  <span class="dim">${labels}</span></div>`;
   },
 };
 
@@ -396,24 +416,39 @@ const MockMenu = {
 
 const MockReport = {
   footer: 'ENTER SELECT   ESC MENU',
+  played: false,   // the print + stamp animation only plays the first time it's drawn
+
+  onShow() {
+    this.played = false;
+    if (reducedMotion()) return;
+    // Printer chatter for each row, then the stamp thud
+    for (let i = 0; i < 9; i++) Sound.beep(140 + Math.random() * 90, 22, 0.03, 'square', i * 0.15);
+    Sound.beep(70, 220, 0.07, 'square', 1.45);
+  },
 
   render(item) {
     const rep = Mock.lastReport;
     if (!rep) return item('MAIN MENU');
     const yes = b => (b ? 'YES' : 'NO ');
-    let h = `\nMOCK INTERVIEW RESULTS   ${rep.date}   ${rep.minutes} MIN${rep.reason === 'TIME' ? "   (TIME'S UP)" : rep.reason === 'ENDED EARLY' ? '   (ENDED EARLY)' : ''}\n`;
+    // Each printed line appears a little after the one before it
+    let line = 0;
+    const print = text => `<div class="print" style="animation-delay:${(line++ * 0.15).toFixed(2)}s">${text}</div>`;
+    let h = `MOCK INTERVIEW RESULTS   ${rep.date}   ${rep.minutes} MIN${rep.reason === 'TIME' ? "   (TIME'S UP)" : rep.reason === 'ENDED EARLY' ? '   (ENDED EARLY)' : ''}\n`;
     h += `<div class="dim">${rule}</div>`;
-    h += `<div class="title">${rep.verdict}</div>`;
-    h += `SCORE ${rep.score}/100\n\n`;
-    h += '<div class="dim">#  PROBLEM                          SOLVED  PLAN  BIG-O  HINTS  RUNS  TIME   PTS</div>';
+    const anim = this.played ? '' : ' anim';
+    setTimeout(() => { this.played = true; }, 0);
+    h += `<div class="${anim}"><span class="stamp${rep.score < 45 ? ' err' : ''}">${rep.verdict}</span>   SCORE ${rep.score}/100</div>`;
+    h += `<div class="${anim}">`;
+    h += print('<span class="dim">#  PROBLEM                     SOLVED PLAN BIG-O HINTS RUNS TIME  PTS</span>');
     rep.results.forEach((r, k) => {
       let title = (r.id + ' ' + r.title.toUpperCase());
-      if (title.length > 31) title = title.slice(0, 30) + '.';
+      if (title.length > 26) title = title.slice(0, 25) + '.';
       const bigO = r.bigO === null ? '-  ' : yes(r.bigO);
       const time = r.notReached ? '--:--' : clock(r.seconds);
-      h += `${k + 1}  ${title.padEnd(32)} ${yes(r.solved)}     ${yes(r.plan)}   ${bigO}    ${String(r.hints).padEnd(5)}  ${String(r.runs).padEnd(4)}  ${time}  ${r.points}/10\n`;
+      h += print(`${k + 1}  ${esc(title.padEnd(27))} ${yes(r.solved)}    ${yes(r.plan)}  ${bigO}   ${String(r.hints).padEnd(5)} ${String(r.runs).padEnd(4)} ${time} ${r.points}/10`);
     });
-    h += `\n<div class="dim">${rule}</div>WHAT TO WORK ON\n`;
+    h += '</div>';
+    h += `<div class="dim">${rule}</div>WHAT TO WORK ON\n`;
     Mock.feedback(rep).forEach(t => { h += `  - ${t}\n`; });
     h += '\n';
     h += item('TRY ANOTHER MOCK INTERVIEW');

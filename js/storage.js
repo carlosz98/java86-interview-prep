@@ -54,6 +54,7 @@ const Settings = {
   // Push settings into the page and the sound system
   apply() {
     document.body.classList.toggle('amber', this.data.phosphor === 'AMBER');
+    document.body.classList.toggle('white', this.data.phosphor === 'WHITE');
     document.body.classList.toggle('no-glow', !this.data.glow);
     // Two views: MONITOR (computer on the desk) or ZOOM (screen fills the window)
     const zoom = this.data.view === 'ZOOM';
@@ -81,6 +82,7 @@ function toggleView() {
   Settings.apply();
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setTimeout(degauss, 420);
   const after = glass.getBoundingClientRect();
   const scale = before.width / after.width;
   const dx = before.left - after.left * scale;

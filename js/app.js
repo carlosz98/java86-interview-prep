@@ -41,7 +41,18 @@ document.addEventListener('keydown', e => {
 });
 
 document.getElementById('screen-power').addEventListener('click', powerOn);
-document.getElementById('power-btn').addEventListener('click', powerOn);
+// The power button turns the computer on, or off again (not while it's booting)
+document.getElementById('power-btn').addEventListener('click', e => {
+  e.stopPropagation();
+  if (!powered) return powerOn();
+  if (Nav.current === 'screen-boot') return;
+  powerOff(() => {
+    powered = false;
+    document.getElementById('led').classList.remove('on');
+    Curly.hide();
+    Nav.showSection('screen-power');
+  });
+});
 document.getElementById('view-btn').addEventListener('click', e => { e.stopPropagation(); toggleView(); });
 document.getElementById('screen-boot').addEventListener('click', () => Boot.skip());
 
@@ -55,12 +66,14 @@ function powerOn() {
   Sound.startHum();
   document.getElementById('led').classList.add('on');
   Nav.showSection('screen-boot');
+  if (!reducedMotion()) degauss();
   Boot.start(() => MenuView.open(MainMenu));
 }
 
 // Start-up: settings, problems, and the Java runtime loading in the background
 (async function main() {
   Settings.apply();
+  Desk.init();
   Curly.init();
   Work.init();
   try {
